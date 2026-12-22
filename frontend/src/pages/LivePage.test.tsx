@@ -199,3 +199,27 @@ test('a dead backend is reported, and retry reconnects', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }))
   expect(FakeEventSource.instances).toHaveLength(2)
 })
+
+test('the seed box takes digits only and is locked while streaming', async () => {
+  renderWith(<LivePage />)
+  const seed = screen.getByRole('textbox', { name: 'Seed' })
+
+  await userEvent.type(seed, '-4e.2')
+  expect(seed).toHaveValue('42')
+  await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+
+  expect(FakeEventSource.last.url).toBe('/api/stream?mode=balanced&rate=5&seed=42')
+  expect(seed).toBeDisabled()
+  await userEvent.click(screen.getByRole('button', { name: 'Tạm dừng' }))
+  expect(seed).toBeEnabled()
+})
+
+test('a pasted seed is cleaned before it is cut to length', async () => {
+  renderWith(<LivePage />)
+  const seed = screen.getByRole('textbox', { name: 'Seed' })
+
+  await userEvent.click(seed)
+  await userEvent.paste(' 123456789')
+
+  expect(seed).toHaveValue('123456789')
+})

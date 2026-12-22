@@ -273,3 +273,12 @@ def test_heartbeat_keeps_going_while_a_prediction_is_stuck():
             model.release.set()
 
     assert list(itertools.dropwhile(lambda item: item is HEARTBEAT, asyncio.run(main()))) == []
+
+@pytest.mark.parametrize("mode", ["traffic", "balanced"])
+def test_skip_resumes_the_seeded_sequence_where_it_stopped(mode):
+    """Tạm dừng rồi chạy tiếp mở kết nối mới: `skip` bỏ qua các luồng đã nhận, không phát lại."""
+    whole = _content(_run(_service(), 60, mode=mode, seed=42))
+    events = asyncio.run(_take(_service().stream(mode, FAST, 42, skip=25), 35))
+
+    assert [event.seq for event in events] == list(range(1, 36))
+    assert [{**event, "seq": event["seq"] + 25} for event in _content(events)] == whole[25:]

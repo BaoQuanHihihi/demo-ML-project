@@ -52,6 +52,11 @@ class FlowSampler:
             targets[self._by_class], return_index=True, return_counts=True
         )
 
+    def skip(self, n: int) -> None:
+        """Bỏ qua `n` luồng đầu mà không rút từng cái."""
+        draws_per_flow = 1 if self._mode == "traffic" else 2
+        self._rng.bit_generator.advance(n * draws_per_flow)
+
     def draw(self, n: int) -> np.ndarray:
         # Chỉ dùng `random()`: nó tiêu thụ đúng một số ngẫu nhiên mỗi giá trị nên chia lô không đổi chuỗi.
         if self._mode == "traffic":
@@ -85,12 +90,13 @@ class StreamService:
         self._heartbeat_s = heartbeat_s
 
     async def stream(
-        self, mode: StreamMode, rate: int, seed: int | None
+        self, mode: StreamMode, rate: int, seed: int | None, skip: int = 0
     ) -> AsyncGenerator[FlowEvent | Heartbeat]:
         """Phát vô hạn, `rate` luồng/giây (tối đa `max_rate`), tới khi bị đóng hoặc bị hủy."""
         rate = min(rate, self._max_rate)
         sampler = FlowSampler(self._targets, self._flow_counts, mode, seed)
-        logger.info("Bắt đầu phát: mode=%s rate=%d seed=%s", mode, rate, seed)
+        sampler.skip(skip)
+        logger.info("Bắt đầu phát: mode=%s rate=%d seed=%s skip=%d", mode, rate, seed, skip)
         try:
             async with aclosing(_with_heartbeats(self._paced(sampler, rate), self._heartbeat_s)) as items:
                 async for item in items:

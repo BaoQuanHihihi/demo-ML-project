@@ -151,10 +151,13 @@ không có thời gian thực) — giao diện luôn hiện nhãn "Phát lại m
 - **Tạm dừng** đóng kết nối, giữ số liệu; bắt đầu lại thì mở kết nối mới và đếm tiếp. **Đặt lại** đóng kết nối và xóa
   hết. Đổi **tốc độ** giữ số liệu; đổi **chế độ** thì đếm lại từ 0, vì hai chế độ khác phân bố nên tỷ lệ không cộng dồn
   được.
+- Ô **Seed** (chỉ chữ số, để trống = ngẫu nhiên) khóa khi đang phát. Đổi seed thì đếm lại từ 0; **Đặt lại** giữ seed
+  nên bắt đầu lại ra đúng chuỗi cũ. Khi có seed, mỗi kết nối mới (chạy tiếp, đổi tốc độ, nối lại) gửi `skip` = số luồng
+  đã đếm để nối tiếp chuỗi, không phát lại từ đầu; trình duyệt không được tự nối lại bằng URL cũ.
 - Danh sách cảnh báo **đứng yên khi rê chuột hoặc focus** vào nó (số đếm vẫn chạy), để bấm trúng dòng cần xem.
 - Chi tiết cảnh báo: `GET /api/samples/{row_id}` lấy 33 giá trị của dòng test, rồi `POST /api/predict` như F1.
 
-- Truyền bằng **SSE** (`GET /api/stream?mode=&rate=&seed=`); mỗi sự kiện là một luồng đã dự đoán.
+- Truyền bằng **SSE** (`GET /api/stream?mode=&rate=&seed=&skip=`); mỗi sự kiện là một luồng đã dự đoán.
   Backend dự đoán **thật** từng lô nhỏ (không dùng cột `pred` dựng sẵn) để đúng tinh thần "giám sát".
 - `seed` cố định → cùng chuỗi luồng, ở tốc độ nào cũng vậy (để diễn tập trước buổi bảo vệ cho chắc).
 - Backend bị kẹt (vd đang xử lý CSV lớn) → chỉ phát bù tối đa 1 giây, phần trễ hơn bỏ nhịp chứ không dồn sự kiện.

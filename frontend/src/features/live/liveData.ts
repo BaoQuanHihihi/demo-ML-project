@@ -74,6 +74,8 @@ export function createFlowStore() {
   let nextId = 0
 
   return {
+    /** Số luồng đã nhận kể từ lần xóa gần nhất. */
+    total: () => data.totals.total,
     add(flows: readonly FlowEvent[]): LiveData {
       const numbered = flows.map((flow) => ({ ...flow, id: nextId++ }))
       for (const flow of numbered) {

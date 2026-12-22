@@ -56,6 +56,14 @@ def test_ac4_2_same_seed_gives_the_same_first_100_events():
     assert run() == run()
 
 
+def test_skip_starts_the_seeded_sequence_part_way():
+    def rows(n: int, **query) -> list[int]:
+        events, _ = _read(_app(), n, rate=2000, seed=7, **query)
+        return [event.data["row_id"] for event in events]
+
+    assert rows(20, skip=30) == rows(50)[30:]
+
+
 def test_heartbeat_event_has_an_empty_object():
     events, _ = _read(_app(heartbeat_s=0.02), 20, rate=100)
 

@@ -18,6 +18,8 @@ type Connection = Extract<StreamStatus, 'connecting' | 'live' | 'reconnecting'>
 interface Settings {
   readonly mode: StreamMode
   readonly rate: number
+  /** Chuỗi chữ số; rỗng = mỗi lần phát một chuỗi ngẫu nhiên. */
+  readonly seed: string
 }
 
 interface Listener {
@@ -27,11 +29,19 @@ interface Listener {
   readonly onStall: () => void
 }
 
+/** `received`: số luồng đã đếm, để kết nối mới nối tiếp chuỗi của `seed` thay vì phát lại từ đầu. */
+function streamPath({ mode, rate, seed }: Settings, received: number): string {
+  const query = new URLSearchParams({ mode, rate: String(rate) })
+  if (seed) query.set('seed', seed)
+  if (seed && received > 0) query.set('skip', String(received))
+  return `/api/stream?${query}`
+}
+
 /** Mở `/api/stream`; trả hàm đóng kết nối (bỏ luôn các sự kiện chưa kịp hiện). */
-function connect({ mode, rate }: Settings, listener: Listener): () => void {
+function connect(settings: Settings, received: number, listener: Listener): () => void {
   let pending: FlowEvent[] = []
   let lastSeen = Date.now()
-  const source = openEventStream(`/api/stream?${new URLSearchParams({ mode, rate: String(rate) })}`)
+  const source = openEventStream(streamPath(settings, received))
   source.onopen = () => listener.onConnection('live')
   source.addEventListener('flow', (event) => {
     lastSeen = Date.now()
@@ -39,8 +49,10 @@ function connect({ mode, rate }: Settings, listener: Listener): () => void {
   })
   // CONNECTING: trình duyệt tự nối lại. CLOSED (vd backend tắt, proxy trả 502): bỏ hẳn.
   source.onerror = () => {
-    if (source.readyState === EventSource.CLOSED) listener.onFail()
-    else listener.onConnection('reconnecting')
+    if (source.readyState === EventSource.CLOSED) return listener.onFail()
+    // Trình duyệt tự nối lại bằng URL cũ, tức phát lại đoạn đã đếm: đóng, để `onStall` mở kết nối mới.
+    if (settings.seed) source.close()
+    listener.onConnection('reconnecting')
   }
   const timer = setInterval(() => {
     if (pending.length > 0) {
@@ -60,7 +72,7 @@ function connect({ mode, rate }: Settings, listener: Listener): () => void {
 export function useFlowStream() {
   const [store] = useState(createFlowStore)
   const [data, setData] = useState(EMPTY_LIVE_DATA)
-  const [settings, setSettings] = useState<Settings>({ mode: 'balanced', rate: 5 })
+  const [settings, setSettings] = useState<Settings>({ mode: 'balanced', rate: 5, seed: '' })
   const [running, setRunning] = useState(false)
   const [failed, setFailed] = useState(false)
   const [connection, setConnection] = useState<Connection>('connecting')
@@ -68,7 +80,7 @@ export function useFlowStream() {
 
   useEffect(() => {
     if (!running) return
-    return connect(settings, {
+    return connect(settings, store.total(), {
       onFlows: (flows) => setData(store.add(flows)),
       onConnection: setConnection,
       onFail: () => {
@@ -110,6 +122,12 @@ export function useFlowStream() {
     setMode(mode: StreamMode) {
       setConnection('connecting')
       setSettings((current) => ({ ...current, mode }))
+      setData(store.clear())
+    },
+    /** Seed khác là chuỗi luồng khác: đếm lại từ 0. */
+    setSeed(seed: string) {
+      if (seed === settings.seed) return
+      setSettings((current) => ({ ...current, seed }))
       setData(store.clear())
     },
   }

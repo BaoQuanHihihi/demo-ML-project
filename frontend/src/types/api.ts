@@ -1229,6 +1229,8 @@ export interface operations {
                 rate?: number;
                 /** @description Để tái lập */
                 seed?: number | null;
+                /** @description Bỏ qua từng này luồng đầu của chuỗi (nối tiếp một seed) */
+                skip?: number;
             };
             header?: never;
             path?: never;

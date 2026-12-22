@@ -194,3 +194,94 @@ test('a paused stream is not reconnected', () => {
 
   expect(FakeEventSource.instances).toHaveLength(1)
 })
+
+function startSeeded(seed = '7') {
+  const view = renderHook(() => useFlowStream())
+  act(() => view.result.current.setSeed(seed))
+  act(() => view.result.current.start())
+  act(() => FakeEventSource.last.open())
+  return view
+}
+
+const lastUrl = () => FakeEventSource.last.url
+
+test('a seed is sent to the stream, from the start of its sequence', () => {
+  startSeeded()
+
+  expect(lastUrl()).toBe('/api/stream?mode=balanced&rate=5&seed=7')
+})
+
+// Cùng seed → kết nối mới phát lại từ đầu, nên phải bỏ qua các luồng đã đếm.
+test('with a seed, resuming or changing the rate continues the sequence', () => {
+  const { result } = startSeeded()
+  emit(1, 2, 3)
+  tick()
+  emit(4) // chưa kịp hiện thì bị bỏ, nên phải được phát lại
+
+  act(() => result.current.pause())
+  act(() => result.current.start())
+  expect(lastUrl()).toBe('/api/stream?mode=balanced&rate=5&seed=7&skip=3')
+
+  act(() => result.current.setRate(50))
+  expect(lastUrl()).toBe('/api/stream?mode=balanced&rate=50&seed=7&skip=3')
+})
+
+test('reset and a new mode or seed restart the sequence', () => {
+  const { result } = startSeeded()
+  emit(1)
+  tick()
+
+  act(() => result.current.setMode('traffic'))
+  expect(lastUrl()).toBe('/api/stream?mode=traffic&rate=5&seed=7')
+
+  act(() => result.current.pause())
+  act(() => result.current.setSeed('8'))
+  expect(result.current.data.totals.total).toBe(0)
+  act(() => result.current.start())
+  expect(lastUrl()).toBe('/api/stream?mode=traffic&rate=5&seed=8')
+
+  act(() => FakeEventSource.last.open())
+  emit(1)
+  tick()
+  act(() => result.current.reset())
+  act(() => result.current.start())
+  expect(result.current.seed).toBe('8')
+  expect(lastUrl()).toBe('/api/stream?mode=traffic&rate=5&seed=8')
+})
+
+test('without a seed, resuming does not ask to skip anything', () => {
+  const { result } = startStream()
+  emit(1)
+  tick()
+
+  act(() => result.current.pause())
+  act(() => result.current.start())
+
+  expect(lastUrl()).toBe('/api/stream?mode=balanced&rate=5')
+})
+
+test('a silent seeded connection is replaced by one that continues', () => {
+  startSeeded()
+  emit(1, 2)
+  tick()
+
+  act(() => vi.advanceTimersByTime(STALL_MS))
+
+  expect(lastUrl()).toBe('/api/stream?mode=balanced&rate=5&seed=7&skip=2')
+})
+
+// Trình duyệt tự nối lại bằng URL cũ, tức là phát lại từ chỗ cũ → phải tự mở kết nối mới.
+test('the browser is not left to reconnect a seeded stream with its old address', () => {
+  const { result } = startSeeded()
+  emit(1, 2)
+  tick()
+  const dropped = FakeEventSource.last
+
+  act(() => dropped.fail(FakeEventSource.CONNECTING))
+
+  expect(dropped.readyState).toBe(FakeEventSource.CLOSED)
+  expect(result.current.status).toBe('reconnecting')
+  act(() => vi.advanceTimersByTime(STALL_MS))
+  expect(FakeEventSource.instances).toHaveLength(2)
+  expect(lastUrl()).toBe('/api/stream?mode=balanced&rate=5&seed=7&skip=2')
+})

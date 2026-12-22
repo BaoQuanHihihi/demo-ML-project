@@ -128,5 +128,5 @@ thư mục đó ở cạnh repo này hoặc trong `../myGithub/`; ở chỗ khá
 - Mục **Giám sát** là **mô phỏng**: phát lại các dòng của tập test (đã bỏ trùng, không có thời gian thực), không bắt
   gói tin từ mạng. Tỷ lệ đúng ở đó chỉ tính trên các luồng đã phát, và ở chế độ "Cân bằng lớp" không so được với chỉ
   số ở trang Kết quả.
-- Số liệu trang Giám sát mất khi rời trang. Trang không có ô chọn `seed`, nên mỗi lần bắt đầu là một chuỗi luồng khác.
+- Số liệu trang Giám sát mất khi rời trang. Muốn chạy lại đúng một chuỗi luồng thì nhập ô **Seed** trước khi bắt đầu.
 - Ứng dụng chỉ chạy cục bộ (localhost), không có xác thực người dùng.

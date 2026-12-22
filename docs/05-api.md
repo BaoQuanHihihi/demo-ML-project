@@ -226,7 +226,8 @@ Chạy file mẫu có sẵn trong `backend/data/samples/` qua **cùng luồng x�
 
 ### `GET /api/stream` *(F4, SSE)*
 Query: `mode=traffic|balanced` (mặc định `balanced`), `rate` (số nguyên ≥ 1, mặc định 5; vượt `STREAM_MAX_RATE` thì bị hạ
-về mức đó, không báo lỗi), `seed` (int ≥ 0; bỏ trống → mỗi lần một chuỗi khác). Tham số sai → 400.
+về mức đó, không báo lỗi), `seed` (int ≥ 0; bỏ trống → mỗi lần một chuỗi khác), `skip` (int 0…10⁹, mặc định 0: bỏ qua từng này luồng đầu của
+chuỗi; dùng cùng `seed` và `mode` để nối tiếp chỗ đã dừng, `seq` vẫn đếm từ 1). Tham số sai → 400.
 
 Sự kiện:
 ```
