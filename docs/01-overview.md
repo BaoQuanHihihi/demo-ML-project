@@ -34,7 +34,7 @@ Web phải trả lời được 3 câu hỏi trong 3–5 phút trình bày:
 | F1 | Phân loại một luồng + giải thích SHAP cục bộ | **MVP** |
 | F2 | Trang kết quả mô hình (chỉ số, F1 từng lớp, confusion matrix, 4 model × 33/8 đặc trưng, SHAP toàn cục) | **MVP** |
 | F3 | Phân loại hàng loạt từ CSV | **MVP** |
-| F4 | Giám sát mô phỏng (phát lại tập test qua SSE) | Nên có — backend xong, **chưa có giao diện** |
+| F4 | Giám sát mô phỏng (phát lại tập test qua SSE) | Nên có — đã làm |
 | F5 | What-if: thay đổi một đặc trưng, xem xác suất thay đổi | Tùy chọn — **chưa làm** |
 
 Chi tiết: [04-features.md](04-features.md).

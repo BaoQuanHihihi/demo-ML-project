@@ -10,6 +10,9 @@ class EmptySamples:
     def draw(self, class_id=None, misclassified=False, seed=None):
         raise SampleNotFoundError("không có mẫu")
 
+    def get(self, row_id):
+        raise SampleNotFoundError("không có mẫu")
+
 
 def test_unknown_class_is_bad_request(stub_client):
     response = stub_client().get("/api/samples", params={"cls": "Worm"})
@@ -75,3 +78,35 @@ def test_seed_makes_sample_reproducible(real_client):
     second = real_client.get("/api/samples", params={"seed": 7}).json()
 
     assert first == second
+
+
+def test_unknown_row_id_is_not_found(stub_client):
+    response = stub_client(samples=EmptySamples()).get("/api/samples/999999999")
+
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "NOT_FOUND"
+
+
+@pytest.mark.parametrize("row_id", ["-1", "abc", "1.5", str(2**63)])
+def test_invalid_row_id_is_a_client_error(stub_client, row_id):
+    response = stub_client().get(f"/api/samples/{row_id}")
+
+    assert response.status_code == 422
+    assert response.json()["error"]["details"][0]["field"] == "row_id"
+
+
+def test_row_lookup_returns_503_when_samples_not_loaded(stub_client):
+    assert stub_client(samples=None).get("/api/samples/1").status_code == 503
+
+
+@pytest.mark.model
+def test_row_id_returns_that_test_row(real_client, test_frame):
+    row = test_frame.iloc[[1234]]
+    row_id = int(row["row_id"].iloc[0])
+
+    body = real_client.get(f"/api/samples/{row_id}").json()
+
+    assert body["row_id"] == row_id
+    assert body["features"] == {name: row[name].iloc[0].item() for name in FEATURE_NAMES}
+    assert body["true_class"] == CLASS_NAMES[int(row["target"].iloc[0])]
+    assert body["flow_count"] == int(row["flow_count"].iloc[0])

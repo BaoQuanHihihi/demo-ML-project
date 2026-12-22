@@ -68,3 +68,8 @@ export function apiPost<T>(path: string, body: unknown, signal?: AbortSignal): P
     signal,
   })
 }
+
+/** Luồng SSE; trình duyệt tự nối lại khi rớt mạng. */
+export function openEventStream(path: string): EventSource {
+  return new EventSource(path)
+}

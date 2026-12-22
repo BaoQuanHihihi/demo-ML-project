@@ -135,6 +135,10 @@ Lấy một dòng từ tập test, trả **giá trị gốc của CSV** (33 trư
 `flow_count`: số luồng của CSV gốc trùng với dòng này (cùng 33 giá trị sau khi sửa và cùng nhãn).
 `404` nếu không có dòng thỏa. Cùng `seed` (và cùng bộ lọc) → cùng dòng.
 
+### `GET /api/samples/{row_id}`
+Đúng dòng test có `row_id` này, cùng dạng response với `GET /api/samples`. Trang Giám sát gọi khi bấm một cảnh báo,
+vì sự kiện của `/api/stream` không kèm 33 giá trị. `404` nếu không có; `row_id` không phải số nguyên ≥ 0 → `422`.
+
 ### `POST /api/predict`
 Body:
 ```json
@@ -234,7 +238,8 @@ event: heartbeat          (mỗi 15 s, giữ kết nối)
 data: {}
 ```
 - `seq`: thứ tự trong lần phát này, từ 1. `ts`: lúc phát (UTC, tới mili giây), không phải thời gian của luồng gốc.
-- Kiểu TypeScript của `data`: `components["schemas"]["FlowEvent"]`. Sự kiện không kèm 33 giá trị đặc trưng.
+- Kiểu TypeScript của `data`: `components["schemas"]["FlowEvent"]`. Sự kiện không kèm 33 giá trị đặc trưng
+  (cần thì gọi `GET /api/samples/{row_id}`).
 - Client dừng bằng cách đóng `EventSource`; backend phát hiện ngắt kết nối và dừng trong ≤ 1 s.
 
 ### `GET /api/report`

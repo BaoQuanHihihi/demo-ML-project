@@ -5,7 +5,7 @@
 ```
 ┌──────────────────────────── Trình duyệt ─────────────────────────────┐
 │ React + TS + Tailwind v4 + shadcn/ui  (Vite dev server :5173)        │
-│   features/predict · batch · report                                  │
+│   features/predict · batch · live · report                           │
 └───────────────┬──────────────────────────────────────────────────────┘
                 │ fetch /api/*  (JSON)
                 │ (Vite proxy /api → :8000 khi phát triển)
@@ -39,7 +39,7 @@
 | Style / UI | Tailwind CSS v4 (`@tailwindcss/vite`, không cần `tailwind.config.js`), shadcn/ui | |
 | Biểu đồ | Recharts (shadcn `chart`) | Đóng gói cục bộ, chạy offline |
 | Gọi API | `fetch` bọc trong `src/lib/api.ts` + TanStack Query | Cache, trạng thái loading/error |
-| Định tuyến | React Router | 3 trang; `/live` mới là trang trống |
+| Định tuyến | React Router | 4 trang: `/predict`, `/batch`, `/live`, `/report` |
 | Kiểu API | `openapi-typescript` sinh `src/types/api.ts` | Không gõ tay 33 trường ở 2 nơi |
 | Quản lý gói JS | `pnpm` | |
 
@@ -79,6 +79,7 @@ demo-ML-project/
         ├── features/
         │   ├── predict/   # FlowForm, SamplePicker, ProbabilityChart, TransformsPanel, ShapWaterfall
         │   ├── batch/     # FileDrop, BatchResults, ResultsTable, ClassDistribution
+        │   ├── live/      # useFlowStream, ringBuffer, Timeline, AlertList, AlertDialog
         │   ├── health/    # trạng thái model ở Header
         │   └── report/    # MetricCards, CompareTable, PerClassTable, ConfusionMatrix, SeedTable, KCurve, ShapGlobal
         ├── lib/            # api.ts, utils.ts (cn), classColors.ts
@@ -145,7 +146,7 @@ hoặc trong `../myGithub/`. Mọi truy cập đều chỉ đọc.
 
 ## 5. Frontend
 
-- Bố cục: sidebar trái 3 mục (Mẫu đơn lẻ · Phân tích hàng loạt · Kết quả) + vùng nội dung. Mục Giám sát (F4) chưa có giao diện.
+- Bố cục: sidebar trái 4 mục (Mẫu đơn lẻ · Phân tích hàng loạt · Giám sát · Kết quả) + vùng nội dung.
 - Gọi API qua TanStack Query; mọi màn hình có 3 trạng thái: đang tải / lỗi / có dữ liệu.
 - Màu của 10 lớp cố định trong `lib/classColors.ts`, dùng thống nhất ở mọi biểu đồ.
 - Phát triển: Vite proxy `/api` → `http://localhost:8000`. Không gọi URL tuyệt đối trong code.

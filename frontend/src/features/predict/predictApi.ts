@@ -18,6 +18,11 @@ export function fetchSample(query: SampleQuery): Promise<SampleResponse> {
   return apiGet<SampleResponse>(buildSampleQuery(query))
 }
 
+/** Đúng dòng test có `row_id` này (vd một cảnh báo của trang Giám sát). */
+export function fetchTestRow(rowId: number, signal?: AbortSignal): Promise<SampleResponse> {
+  return apiGet<SampleResponse>(`/api/samples/${rowId}`, signal)
+}
+
 export interface PredictVariables {
   readonly features: Readonly<Record<string, number>>
   readonly explainClass: PredictRequest['explain_class']

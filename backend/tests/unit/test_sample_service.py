@@ -116,3 +116,16 @@ def test_real_rows_match_the_ml_project_after_repair(ml_project, repaired_frame)
             repaired_frame[name].to_numpy(), expected[name].to_numpy(), rtol=1e-12, err_msg=name
         )
     np.testing.assert_array_equal(repaired_frame["flow_count"], expected["dup_count"])
+
+
+def test_get_returns_the_row_with_that_row_id(service):
+    sample = service.get(103)
+
+    assert (sample.row_id, sample.true_class_id, sample.flow_count) == (103, 3, 4)
+    assert sample.features["L7_PROTO"] == 7.178
+
+
+@pytest.mark.parametrize("row_id", [0, 99, 106, 2**63 - 1])
+def test_get_unknown_row_id_is_not_found(service, row_id):
+    with pytest.raises(SampleNotFoundError):
+        service.get(row_id)

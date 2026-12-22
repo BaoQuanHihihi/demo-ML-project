@@ -67,6 +67,13 @@ class SampleService:
         position = candidates[np.random.default_rng(seed).integers(candidates.size)]
         return self._to_sample(position)
 
+    def get(self, row_id: int) -> Sample:
+        """Đúng dòng test có `row_id` này (vd một sự kiện của `/api/stream`)."""
+        positions = np.flatnonzero(self._frame["row_id"].to_numpy() == row_id)
+        if positions.size == 0:
+            raise SampleNotFoundError(f"Không có dòng test nào có row_id={row_id}")
+        return self._to_sample(positions[0])
+
     def _to_sample(self, position: int) -> Sample:
         # Đọc theo cột: lấy cả dòng sẽ ép mọi số nguyên thành float vì L7_PROTO là float.
         row = {name: self._frame[name].iloc[position].item() for name in REQUIRED_COLUMNS}

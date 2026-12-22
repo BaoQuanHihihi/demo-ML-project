@@ -128,7 +128,7 @@ Mỗi tính năng gồm: mục đích, luồng thao tác, quy tắc, tiêu chí 
 
 ---
 
-## F4 — Giám sát mô phỏng (Nên có; backend xong, chưa có giao diện)
+## F4 — Giám sát mô phỏng (Nên có)
 
 **Mục đích:** minh họa IDS hoạt động liên tục. **Là mô phỏng**: phát lại các dòng của tập test (đã bỏ trùng,
 không có thời gian thực) — giao diện luôn hiện nhãn "Phát lại mô phỏng từ tập test".
@@ -147,6 +147,12 @@ không có thời gian thực) — giao diện luôn hiện nhãn "Phát lại m
      bấm → chi tiết như F1.
 
 ### Quy tắc
+
+- **Tạm dừng** đóng kết nối, giữ số liệu; bắt đầu lại thì mở kết nối mới và đếm tiếp. **Đặt lại** đóng kết nối và xóa
+  hết. Đổi **tốc độ** giữ số liệu; đổi **chế độ** thì đếm lại từ 0, vì hai chế độ khác phân bố nên tỷ lệ không cộng dồn
+  được.
+- Danh sách cảnh báo **đứng yên khi rê chuột hoặc focus** vào nó (số đếm vẫn chạy), để bấm trúng dòng cần xem.
+- Chi tiết cảnh báo: `GET /api/samples/{row_id}` lấy 33 giá trị của dòng test, rồi `POST /api/predict` như F1.
 
 - Truyền bằng **SSE** (`GET /api/stream?mode=&rate=&seed=`); mỗi sự kiện là một luồng đã dự đoán.
   Backend dự đoán **thật** từng lô nhỏ (không dùng cột `pred` dựng sẵn) để đúng tinh thần "giám sát".

@@ -29,6 +29,8 @@ Viết test trước khi cài đặt (TDD).
 - Hàm thuần: định dạng số, ánh xạ màu lớp, dựng dữ liệu waterfall, chuẩn hóa confusion matrix.
 - Component: form validate và đánh dấu đúng trường; bảng lọc/phân trang; các trạng thái tải/lỗi/rỗng
   (mock API bằng MSW).
+- F4: bộ đệm vòng, gom số liệu, hook `useFlowStream` và trang Giám sát (thay `EventSource` bằng
+  `src/test/fakeEventSource.ts`).
 
 ### E2E — các luồng quan trọng
 
@@ -37,6 +39,7 @@ Chưa có bộ test E2E tự động; bấm tay các luồng này trước buổ
 1. Lấy mẫu DDoS → Phân loại → thấy lớp dự đoán và biểu đồ SHAP.
 2. Dùng `batch_small.csv` → thấy confusion matrix và chỉ số.
 3. Trang Kết quả hiển thị đúng macro-F1 `0.7682`.
+4. Trang Giám sát: Bắt đầu → số đếm chạy → bấm một cảnh báo → thấy chi tiết → Tạm dừng → Đặt lại.
 
 ## 2. Hiệu năng (đo trên máy demo)
 

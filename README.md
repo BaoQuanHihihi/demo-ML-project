@@ -4,11 +4,12 @@ Web demo cho đồ án **phân loại 10 lớp lưu lượng NetFlow** (Benign, 
 Injection, Backdoor, MITM, Ransomware) trên bộ dữ liệu **NF-ToN-IoT-v2**. Mô hình là **LightGBM dùng đủ 33 đặc
 trưng**, huấn luyện ở repo [**ML-project-20261**](https://github.com/BaoQuanHihihi/ML-project-20261).
 
-Tính năng (ứng với 3 mục trên thanh bên):
+Tính năng (ứng với 4 mục trên thanh bên):
 
 - **Mẫu đơn lẻ**: nhập một luồng NetFlow gốc (hoặc lấy mẫu từ tập test) → lớp dự đoán, xác suất 10 lớp, các
   giá trị nProbe ghi sai đã được sửa, giải thích TreeSHAP cục bộ.
 - **Phân tích hàng loạt**: tải CSV NetFlow lên → bảng dự đoán, phân bố lớp, chỉ số nếu file có nhãn; lọc theo lớp, xem SHAP từng dòng, tải kết quả CSV.
+- **Giám sát**: phát lại luồng của tập test ở 1–50 luồng/giây, model dự đoán thật; số đếm, biểu đồ 60 giây và danh sách cảnh báo (bấm để xem SHAP).
 - **Kết quả**: chỉ số trên tập test qua 5 seed, so sánh 4 model ở 33 và 8 đặc trưng, F1 từng lớp, confusion matrix.
 
 Đặc tả chi tiết: [`docs/`](docs/README.md).
@@ -114,7 +115,7 @@ lại toàn bộ bước sinh dữ liệu trên CSV gốc 2,7 GB, mất khoảng
 
 ```
 backend/    FastAPI: app/api (router theo tính năng) · app/schemas · app/services · models/ (gitignored) · data/
-frontend/   React: src/features/{predict,batch,report,health} · src/components/{ui,layout} · src/lib · src/types
+frontend/   React: src/features/{predict,batch,live,report,health} · src/components/{ui,layout} · src/lib · src/types
 scripts/    sinh lại dữ liệu mẫu & số liệu báo cáo từ ML-project-20261 (`make samples`)
 docs/       đặc tả ứng dụng
 ```
@@ -124,6 +125,8 @@ thư mục đó ở cạnh repo này hoặc trong `../myGithub/`; ở chỗ khá
 
 ## 8. Hạn chế
 
-- Mục **Giám sát** (phát lại luồng từ tập test như dữ liệu thời gian thực) có API (`/api/stream`) nhưng chưa có
-  giao diện; thanh bên đang ẩn mục này.
+- Mục **Giám sát** là **mô phỏng**: phát lại các dòng của tập test (đã bỏ trùng, không có thời gian thực), không bắt
+  gói tin từ mạng. Tỷ lệ đúng ở đó chỉ tính trên các luồng đã phát, và ở chế độ "Cân bằng lớp" không so được với chỉ
+  số ở trang Kết quả.
+- Số liệu trang Giám sát mất khi rời trang. Trang không có ô chọn `seed`, nên mỗi lần bắt đầu là một chuỗi luồng khác.
 - Ứng dụng chỉ chạy cục bộ (localhost), không có xác thực người dùng.
