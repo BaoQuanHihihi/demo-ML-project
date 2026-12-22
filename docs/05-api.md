@@ -220,8 +220,9 @@ Chạy file mẫu có sẵn trong `backend/data/samples/` qua **cùng luồng x�
 → `422` (`details[0].field = "name"`). Response giống `POST /api/batch`. Hai file là dòng gốc của CSV thuộc tập test
 ([03](03-model-and-data.md) mục 5) và có cột `Attack`, nên luôn có `metrics`.
 
-### `GET /api/stream` *(F4, SSE, chưa làm)*
-Query: `mode=traffic|balanced` (mặc định `balanced`), `rate` 1..`STREAM_MAX_RATE` (mặc định 5), `seed` (int).
+### `GET /api/stream` *(F4, SSE)*
+Query: `mode=traffic|balanced` (mặc định `balanced`), `rate` (số nguyên ≥ 1, mặc định 5; vượt `STREAM_MAX_RATE` thì bị hạ
+về mức đó, không báo lỗi), `seed` (int ≥ 0; bỏ trống → mỗi lần một chuỗi khác). Tham số sai → 400.
 
 Sự kiện:
 ```
@@ -232,7 +233,9 @@ data: {"seq":42,"ts":"2026-12-21T10:00:01.234Z","row_id":881,"pred_class":"DDoS"
 event: heartbeat          (mỗi 15 s, giữ kết nối)
 data: {}
 ```
-Client dừng bằng cách đóng `EventSource`; backend phát hiện ngắt kết nối và dừng.
+- `seq`: thứ tự trong lần phát này, từ 1. `ts`: lúc phát (UTC, tới mili giây), không phải thời gian của luồng gốc.
+- Kiểu TypeScript của `data`: `components["schemas"]["FlowEvent"]`. Sự kiện không kèm 33 giá trị đặc trưng.
+- Client dừng bằng cách đóng `EventSource`; backend phát hiện ngắt kết nối và dừng trong ≤ 1 s.
 
 ### `GET /api/report`
 Trả nguyên `report.json` (sinh bằng `make samples`, nguồn và cách kiểm tra ở mục 6 của

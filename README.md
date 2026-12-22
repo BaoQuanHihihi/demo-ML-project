@@ -124,6 +124,6 @@ thư mục đó ở cạnh repo này hoặc trong `../myGithub/`; ở chỗ khá
 
 ## 8. Hạn chế
 
-- Mục **Giám sát** (phát lại luồng từ tập test như dữ liệu thời gian thực) có đặc tả trong `docs/` nhưng chưa cài
-  đặt; thanh bên đang ẩn mục này.
+- Mục **Giám sát** (phát lại luồng từ tập test như dữ liệu thời gian thực) có API (`/api/stream`) nhưng chưa có
+  giao diện; thanh bên đang ẩn mục này.
 - Ứng dụng chỉ chạy cục bộ (localhost), không có xác thực người dùng.

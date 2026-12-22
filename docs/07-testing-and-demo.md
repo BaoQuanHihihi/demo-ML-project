@@ -17,11 +17,11 @@ Viết test trước khi cài đặt (TDD).
 | `tests/api/test_predict.py`, `test_samples.py`, `test_meta.py`, `test_batch.py` | Hợp đồng raw: 33 trường, `processed_features`/`transforms`, waterfall `value` raw + `processed_value`, giá trị gợi ý trong `/api/meta`, batch (file mẫu khớp tính độc lập; dòng mẫu khớp `pred` đã xuất) |
 | `tests/api/` | Mỗi endpoint: ca thành công, 400/404/413/422, định dạng lỗi chung |
 | `tests/api/test_report.py` | Số trong `report.json` khớp số tham chiếu ở mục 6 của [03](03-model-and-data.md); tổng confusion matrix |
+| `tests/unit/test_stream_service.py`, `tests/api/test_stream.py` | F4: cùng seed → cùng 100 sự kiện đầu ở mọi tốc độ; hai chế độ lấy mẫu đúng phân bố; giới hạn tốc độ; heartbeat; client ngắt → dừng ≤ 1 s, kể cả khi dự đoán đang kẹt; dự đoán không chặn event loop. Gọi thẳng ASGI qua `tests/asgi_stream.py` vì `TestClient` không đọc được luồng vô hạn |
 | `tests/scripts/test_export_*.py` | Hàm thuần của `scripts/export_samples.py` (chia hạn mức, rút mẫu, tìm dòng gốc, miền giá trị, report, tự kiểm tra, ghi tất định); test `export` chạy lại cả script trên CSV gốc → file giống hệt `backend/data/` |
 
 - Test cần model thật đánh dấu `@pytest.mark.model`; tự **bỏ qua** (skip) khi chưa copy model, để CI không có
   model vẫn chạy phần còn lại. `@pytest.mark.export` cần thêm CSV gốc và mất 30–40 giây.
-- F4 (Giám sát) khi làm cần thêm test: cùng seed → cùng chuỗi, hai chế độ lấy mẫu đúng phân bố, SSE dừng khi client ngắt.
 - Dùng `httpx.AsyncClient` / `TestClient` của FastAPI cho test API.
 
 ### Frontend (Vitest + Testing Library)

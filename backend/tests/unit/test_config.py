@@ -1,5 +1,8 @@
 from pathlib import Path
 
+import pytest
+from pydantic import ValidationError
+
 from app.config import BACKEND_DIR, Settings
 
 SETTING_ENV_VARS = (
@@ -47,6 +50,11 @@ def test_environment_overrides_defaults(monkeypatch):
 
     assert settings.max_upload_mb == 5
     assert settings.stream_max_rate == 10
+
+
+def test_stream_max_rate_below_one_is_rejected_at_startup():
+    with pytest.raises(ValidationError, match="stream_max_rate"):
+        Settings(_env_file=None, stream_max_rate=0)
 
 
 def test_cors_origins_accepts_comma_separated_string(monkeypatch):

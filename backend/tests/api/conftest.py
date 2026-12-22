@@ -16,7 +16,7 @@ def stub_client() -> Callable[..., TestClient]:
 
     def make(**state) -> TestClient:
         app = create_app(Settings(_env_file=None))
-        for name in ("model", "domains", "samples", "report"):
+        for name in ("model", "domains", "samples", "report", "stream"):
             setattr(app.state, name, state.get(name, SimpleNamespace()))
         return TestClient(app, raise_server_exceptions=False)
 

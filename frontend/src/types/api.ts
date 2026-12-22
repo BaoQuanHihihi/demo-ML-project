@@ -135,6 +135,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stream
+         * @description Sự kiện `flow` (dữ liệu là `FlowEvent`) và `heartbeat` (`{}`, mỗi 15 giây).
+         */
+        get: operations["stream_api_stream_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -289,6 +309,32 @@ export interface components {
             /** Values */
             values: components["schemas"]["CodeValue"][] | null;
             range: components["schemas"]["NumericRange"] | null;
+        };
+        /**
+         * FlowEvent
+         * @description `event: flow` — một luồng vừa được phân loại.
+         */
+        FlowEvent: {
+            /** Seq */
+            seq: number;
+            /** Ts */
+            ts: string;
+            /** Row Id */
+            row_id: number;
+            /**
+             * Pred Class
+             * @enum {string}
+             */
+            pred_class: "Benign" | "Scanning" | "XSS" | "DDoS" | "Password" | "DoS" | "Injection" | "Backdoor" | "MITM" | "Ransomware";
+            /** Confidence */
+            confidence: number;
+            /**
+             * True Class
+             * @enum {string}
+             */
+            true_class: "Benign" | "Scanning" | "XSS" | "DDoS" | "Password" | "DoS" | "Injection" | "Backdoor" | "MITM" | "Ransomware";
+            /** Is Attack */
+            is_attack: boolean;
         };
         /** GainItem */
         GainItem: {
@@ -1121,6 +1167,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportResponse"];
+                };
+            };
+        };
+    };
+    stream_api_stream_get: {
+        parameters: {
+            query?: {
+                /** @description traffic: ∝ flow_count; balanced: đều theo lớp */
+                mode?: "traffic" | "balanced";
+                /** @description Luồng/giây; vượt STREAM_MAX_RATE thì bị hạ về mức đó */
+                rate?: number;
+                /** @description Để tái lập */
+                seed?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

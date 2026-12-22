@@ -128,7 +128,7 @@ Mỗi tính năng gồm: mục đích, luồng thao tác, quy tắc, tiêu chí 
 
 ---
 
-## F4 — Giám sát mô phỏng (Nên có, chưa làm)
+## F4 — Giám sát mô phỏng (Nên có; backend xong, chưa có giao diện)
 
 **Mục đích:** minh họa IDS hoạt động liên tục. **Là mô phỏng**: phát lại các dòng của tập test (đã bỏ trùng,
 không có thời gian thực) — giao diện luôn hiện nhãn "Phát lại mô phỏng từ tập test".
@@ -137,7 +137,7 @@ không có thời gian thực) — giao diện luôn hiện nhãn "Phát lại m
 
 1. Chọn **chế độ lấy mẫu**:
    - *Lưu lượng thực*: rút dòng với xác suất ∝ `flow_count` (số luồng của CSV gốc trùng với dòng đó).
-   - *Cân bằng lớp*: mỗi lớp xác suất như nhau (dễ thấy đủ 10 lớp khi trình diễn).
+   - *Cân bằng lớp*: mỗi lớp xác suất như nhau (dễ thấy đủ 10 lớp khi trình diễn), trong lớp thì mọi dòng như nhau.
 2. Chọn **tốc độ**: 1 / 5 / 20 / 50 luồng/giây.
 3. **Bắt đầu / Tạm dừng / Đặt lại**.
 4. Màn hình cập nhật liên tục:
@@ -150,7 +150,8 @@ không có thời gian thực) — giao diện luôn hiện nhãn "Phát lại m
 
 - Truyền bằng **SSE** (`GET /api/stream?mode=&rate=&seed=`); mỗi sự kiện là một luồng đã dự đoán.
   Backend dự đoán **thật** từng lô nhỏ (không dùng cột `pred` dựng sẵn) để đúng tinh thần "giám sát".
-- `seed` cố định → cùng chuỗi luồng (để diễn tập trước buổi bảo vệ cho chắc).
+- `seed` cố định → cùng chuỗi luồng, ở tốc độ nào cũng vậy (để diễn tập trước buổi bảo vệ cho chắc).
+- Backend bị kẹt (vd đang xử lý CSV lớn) → chỉ phát bù tối đa 1 giây, phần trễ hơn bỏ nhịp chứ không dồn sự kiện.
 - Đóng tab / bấm Dừng → backend ngừng phát (phát hiện client ngắt kết nối).
 - Tốc độ > `STREAM_MAX_RATE` → bị giới hạn về mức tối đa.
 

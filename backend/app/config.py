@@ -4,7 +4,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     max_upload_mb: int = 20
     max_batch_rows: int = 50_000
-    stream_max_rate: int = 50
+    stream_max_rate: int = Field(default=50, ge=1)
 
     @field_validator("cors_origins", mode="before")
     @classmethod

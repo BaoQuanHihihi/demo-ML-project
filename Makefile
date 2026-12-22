@@ -5,8 +5,9 @@ MODEL_FILE := backend/models/lightgbm-33/model.txt
 check-model:
 	@test -f $(MODEL_FILE) || (echo "Thiếu $(MODEL_FILE) — xem backend/models/README.md"; exit 1)
 
+# --timeout-graceful-shutdown: /api/stream phát vô hạn, không có thời hạn thì Ctrl+C và --reload treo khi còn trang đang nghe
 backend: check-model
-	cd backend && uv run uvicorn app.main:app --reload --port 8000
+	cd backend && uv run uvicorn app.main:app --reload --port 8000 --timeout-graceful-shutdown 1
 
 frontend:
 	cd frontend && pnpm dev

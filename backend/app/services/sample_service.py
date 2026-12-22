@@ -39,6 +39,11 @@ class SampleService:
         return cls(pd.read_parquet(require_file(path), columns=list(REQUIRED_COLUMNS)))
 
     @property
+    def frame(self) -> pd.DataFrame:
+        """Cả tập test, dùng chung với `StreamService`; chỉ đọc."""
+        return self._frame
+
+    @property
     def n_rows(self) -> int:
         return len(self._frame)
 

@@ -59,11 +59,12 @@ demo-ML-project/
 │   │   ├── main.py             # create_app(): CORS, lifespan nạp model, đăng ký handler lỗi
 │   │   ├── errors.py           # ApiError + exception handler theo định dạng lỗi chung
 │   │   ├── config.py           # Settings (pydantic-settings)
-│   │   ├── api/                # predict.py · batch.py · samples.py · report.py · meta.py (gồm /health)
+│   │   ├── api/                # predict.py · batch.py · samples.py · report.py · stream.py ·
+│   │   │                       # meta.py (gồm /health)
 │   │   │                       # deps.py: lấy service từ app.state, chưa nạp → 503
-│   │   ├── schemas/            # flow.py · prediction.py · batch.py · report.py · common.py
+│   │   ├── schemas/            # flow.py · prediction.py · batch.py · report.py · stream.py · common.py
 │   │   └── services/           # model_service.py · sample_service.py · batch_service.py · batch_parse.py ·
-│   │                           # report_service.py · raw_netflow.py · repair.py ·
+│   │                           # report_service.py · stream_service.py · raw_netflow.py · repair.py ·
 │   │                           # predict_service.py · meta_service.py · feature_domains.py ·
 │   │                           # catalog.py (hằng số đặc trưng/lớp) · data_files.py
 │   ├── models/                 # gitignored, chỉ commit README.md
@@ -105,6 +106,9 @@ File nguồn ≤ 400 dòng (trần 800), hàm < 50 dòng.
   tên lớp, nên thứ tự lớp được kiểm tra ở bước `make samples` (mục 5 của [03](03-model-and-data.md)).
 - Gọi `booster.predict` có bọc `threading.Lock` (endpoint đồng bộ chạy trong threadpool; demo một người dùng
   nên khóa không ảnh hưởng tốc độ, đổi lại an toàn).
+- `/api/stream` là endpoint async: dự đoán chạy qua `asyncio.to_thread`, event loop chỉ lo nhịp phát. Luồng phát không
+  tự kết thúc, nên uvicorn cần `--timeout-graceful-shutdown` (đã đặt trong Makefile), nếu không Ctrl+C và `--reload` sẽ
+  treo khi còn trang đang nghe.
 
 ### 4.3 Cấu hình (`app/config.py`)
 
@@ -115,7 +119,7 @@ File nguồn ≤ 400 dòng (trần 800), hàm < 50 dòng.
 | `CORS_ORIGINS` | `http://localhost:5173` | Chỉ cần khi không dùng proxy |
 | `MAX_UPLOAD_MB` | `20` | Giới hạn file CSV |
 | `MAX_BATCH_ROWS` | `50000` | Giới hạn số dòng CSV |
-| `STREAM_MAX_RATE` | `50` | Số luồng/giây tối đa khi phát lại; dành cho F4, hiện chưa dùng |
+| `STREAM_MAX_RATE` | `50` | Số luồng/giây tối đa của `/api/stream`; yêu cầu cao hơn bị hạ về mức này |
 
 Đường dẫn tương đối tính từ thư mục `backend/`.
 
@@ -141,7 +145,7 @@ hoặc trong `../myGithub/`. Mọi truy cập đều chỉ đọc.
 
 ## 5. Frontend
 
-- Bố cục: sidebar trái 3 mục (Mẫu đơn lẻ · Phân tích hàng loạt · Kết quả) + vùng nội dung. Mục Giám sát (F4) chưa làm.
+- Bố cục: sidebar trái 3 mục (Mẫu đơn lẻ · Phân tích hàng loạt · Kết quả) + vùng nội dung. Mục Giám sát (F4) chưa có giao diện.
 - Gọi API qua TanStack Query; mọi màn hình có 3 trạng thái: đang tải / lỗi / có dữ liệu.
 - Màu của 10 lớp cố định trong `lib/classColors.ts`, dùng thống nhất ở mọi biểu đồ.
 - Phát triển: Vite proxy `/api` → `http://localhost:8000`. Không gọi URL tuyệt đối trong code.
