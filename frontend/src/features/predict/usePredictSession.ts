@@ -88,3 +88,5 @@ export function usePredictSession(featureNames: readonly string[]) {
     },
   }
 }
+
+export type PredictSession = ReturnType<typeof usePredictSession>

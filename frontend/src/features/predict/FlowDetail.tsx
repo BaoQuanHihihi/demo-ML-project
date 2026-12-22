@@ -47,7 +47,8 @@ export function FlowDetail({ features, sourceError, onRetrySource, trueClass, ve
     )
   }
   return (
-    <div className="flex flex-col gap-4 text-base">
+    // Trải hết bề ngang hộp thoại (p-4) để vạch ngăn chạm mép, như thẻ kết quả ở trang Mẫu đơn lẻ.
+    <div className="-mx-4 -mb-4 divide-y border-t text-base">
       <ResultHeader response={response} verdict={verdict(response)} />
       <ProbabilityChart probabilities={response.probabilities} predictedName={response.predicted.class_name} />
       <TransformsPanel transforms={response.transforms} />

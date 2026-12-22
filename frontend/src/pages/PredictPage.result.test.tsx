@@ -3,7 +3,7 @@ import { http, HttpResponse } from 'msw'
 import { describe, expect, test } from 'vitest'
 import type { PredictRequest } from '@/features/predict/types'
 import { server } from '@/test/server'
-import { errorBody, ICMP_TRANSFORM, makePrediction, makeSample, metaHandler } from '@/test/predictFixtures'
+import { errorBody, FEATURE_NAMES, ICMP_TRANSFORM, makePrediction, makeSample, metaHandler } from '@/test/predictFixtures'
 import { renderPredictPage } from '@/test/renderPredictPage'
 
 type Rendered = ReturnType<typeof renderPredictPage>
@@ -183,6 +183,50 @@ describe('PredictPage — classification result', () => {
   })
 })
 
+describe('PredictPage — result of an earlier input', () => {
+  const STALE = /Kết quả của mẫu trước \(#10423\), chưa phải mẫu #777/
+
+  async function classifyThenLoadAnother() {
+    server.use(metaHandler)
+    const page = renderPredictPage()
+    await loadSampleAndClassify(page, () => HttpResponse.json(makePrediction('DDoS')))
+    await screen.findByRole('heading', { name: /DDoS/ })
+    expect(screen.queryByText(/Kết quả của mẫu trước/)).not.toBeInTheDocument()
+
+    server.use(http.get('*/api/samples', () => HttpResponse.json(makeSample({ row_id: 777 }))))
+    await page.user.click(screen.getByRole('button', { name: 'Mẫu ngẫu nhiên' }))
+    await screen.findByText('Mẫu test #777')
+    return page
+  }
+
+  test('loading a new sample keeps the old result but says whose it is', async () => {
+    await classifyThenLoadAnother()
+
+    expect(screen.getByText(STALE)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /DDoS/ })).toBeInTheDocument()
+  })
+
+  test('the notice goes away once the new sample is classified', async () => {
+    const { user } = await classifyThenLoadAnother()
+
+    await user.click(screen.getByRole('button', { name: 'Phân loại' }))
+
+    await screen.findByText(/mẫu test #777/)
+    expect(screen.queryByText(STALE)).not.toBeInTheDocument()
+  })
+
+  test('editing a field after classifying says the form changed', async () => {
+    server.use(metaHandler)
+    const page = renderPredictPage()
+    await loadSampleAndClassify(page, () => HttpResponse.json(makePrediction('DDoS')))
+    await screen.findByRole('heading', { name: /DDoS/ })
+
+    await page.user.type(screen.getByRole('textbox', { name: 'IN_BYTES' }), '5')
+
+    expect(screen.getByText(/Form đã thay đổi sau lần phân loại này/)).toBeInTheDocument()
+  })
+})
+
 describe('PredictPage — 422 validation', () => {
   const details = [
     { field: 'features.IN_BYTES', issue: 'phải ≥ 0', value: -5 },
@@ -204,6 +248,18 @@ describe('PredictPage — 422 validation', () => {
     expect(screen.getByRole('textbox', { name: 'LONGEST_FLOW_PKT' })).not.toHaveAttribute('aria-invalid')
     expect(screen.getByText(/2 trường cần sửa: IN_BYTES, OUT_BYTES/)).toBeInTheDocument()
     expect(screen.queryByText('Yêu cầu thất bại')).not.toBeInTheDocument()
+  })
+
+  test('shortens the summary when many fields are wrong', async () => {
+    server.use(metaHandler)
+    const page = renderPredictPage()
+    const many = FEATURE_NAMES.map((name) => ({ field: `features.${name}`, issue: 'thiếu trường bắt buộc', value: null }))
+
+    await loadSampleAndClassify(page, () =>
+      HttpResponse.json(errorBody('VALIDATION_ERROR', 'x', many), { status: 422 }),
+    )
+
+    expect(await screen.findByText(/33 trường cần sửa: .* và 30 trường khác\./)).toBeInTheDocument()
   })
 
   test('marks the L7_PROTO combobox when the nDPI value is rejected', async () => {

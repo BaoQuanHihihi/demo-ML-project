@@ -37,8 +37,8 @@ export function NumericField({ info, value, error, note, onChange }: NumericFiel
         placeholder={info.range ? `p50 = ${formatNumber(info.range.p50)}` : undefined}
         onChange={(event) => onChange(event.target.value)}
         className={cn(
-          'h-9 text-base',
-          warning && 'border-amber-500 ring-3 ring-amber-500/30 focus-visible:border-amber-500',
+          'h-8 text-base tabular-nums md:text-base',
+          warning && 'border-warning-border ring-3 ring-warning-border/30 focus-visible:border-warning-border',
         )}
       />
     </FieldShell>

@@ -15,12 +15,12 @@ interface FieldShellProps {
   readonly children: ReactNode
 }
 
-/** Nhãn + tooltip mô tả + thông báo lỗi/cảnh báo/ghi chú ngay dưới ô nhập. */
+/** Một dòng của form: tên + tooltip bên trái, ô nhập bên phải, lỗi/cảnh báo/ghi chú ngay dưới. Độ rộng cột do nhóm đặt. */
 export function FieldShell({ id, name, description, error, warning, note, children }: FieldShellProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <div className="flex items-center gap-1">
-        <Label id={`${id}-label`} htmlFor={id} className="min-w-0 whitespace-nowrap font-mono text-[11px]">
+    <div className="grid grid-cols-(--field-columns) items-center gap-x-2 gap-y-1 py-1">
+      <div className="flex min-w-0 items-center gap-1.5">
+        <Label id={`${id}-label`} htmlFor={id} className="min-w-0 font-mono text-[13px] whitespace-nowrap">
           {name}
         </Label>
         <Tooltip>
@@ -38,17 +38,17 @@ export function FieldShell({ id, name, description, error, warning, note, childr
       </div>
       {children}
       {error && (
-        <p id={errorId(id)} role="alert" className="text-sm font-medium text-destructive">
+        <p id={errorId(id)} role="alert" className="col-span-2 text-sm font-medium text-danger">
           {error}
         </p>
       )}
       {!error && warning && (
-        <p id={warningId(id)} className="text-sm text-amber-700 dark:text-amber-400">
+        <p id={warningId(id)} className="col-span-2 text-sm text-warning">
           {warning}
         </p>
       )}
       {!error && !warning && note && (
-        <p id={noteId(id)} className="text-sm text-muted-foreground">
+        <p id={noteId(id)} className="col-span-2 text-sm text-muted-foreground">
           {note}
         </p>
       )}

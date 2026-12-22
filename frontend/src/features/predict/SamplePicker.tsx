@@ -35,17 +35,15 @@ export function SamplePicker({ onSample }: SamplePickerProps) {
   }
 
   return (
-    <Card>
-      <CardHeader>
+    <Card className="gap-3">
+      <CardHeader className="flex items-center justify-between gap-3">
         <CardTitle className="text-lg">Nạp dữ liệu từ tập test</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <div className="flex items-center gap-3">
-          <Label htmlFor="sample-class" className="text-base">
+        <div className="flex items-center gap-2.5">
+          <Label htmlFor="sample-class" className="text-base whitespace-nowrap">
             Lớp thật
           </Label>
           <Select value={cls} onValueChange={(value) => setCls(value as ClassName | typeof ANY_CLASS)}>
-            <SelectTrigger id="sample-class" className="w-44 text-base">
+            <SelectTrigger id="sample-class" className="w-36 text-base">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -58,6 +56,8 @@ export function SamplePicker({ onSample }: SamplePickerProps) {
             </SelectContent>
           </Select>
         </div>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-2.5">
         <div className="flex flex-wrap gap-2">
           <Button
             disabled={classFilter === undefined || sample.isPending}
@@ -77,7 +77,7 @@ export function SamplePicker({ onSample }: SamplePickerProps) {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          Mẫu bị phân loại sai lọc theo lớp thật đã chọn. Mọi mẫu lấy từ tập test.
+          Mẫu bị phân loại sai lọc theo lớp thật đã chọn.
         </p>
         {notFound && (
           <p role="status" className="text-base text-muted-foreground">

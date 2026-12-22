@@ -70,6 +70,23 @@ describe('PredictPage — loading the form', () => {
   })
 })
 
+describe('PredictPage — before the first result', () => {
+  test('guides to loading a sample, then to the classify button', async () => {
+    server.use(metaHandler, http.get('*/api/samples', () => HttpResponse.json(makeSample())))
+    const { user } = renderPredictPage()
+
+    const steps = within(await screen.findByRole('list', { name: 'Các bước' }))
+    expect(steps.getAllByRole('listitem')).toHaveLength(3)
+    expect(steps.getByText('Nạp một mẫu').closest('li')).toHaveAttribute('aria-current', 'step')
+
+    await user.click(screen.getByRole('button', { name: 'Mẫu ngẫu nhiên' }))
+    await screen.findByText('Mẫu test #10423')
+
+    expect(steps.getByText('Bấm Phân loại').closest('li')).toHaveAttribute('aria-current', 'step')
+    expect(steps.getByText('Nạp một mẫu').closest('li')).not.toHaveAttribute('aria-current')
+  })
+})
+
 describe('PredictPage — SamplePicker', () => {
   test('"Mẫu lớp X" asks for that class and fills the whole form (PROTOCOL as 6 · TCP, L7 as the nDPI value)', async () => {
     const urls: string[] = []

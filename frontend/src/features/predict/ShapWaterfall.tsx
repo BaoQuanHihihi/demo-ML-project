@@ -1,11 +1,11 @@
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { classColor, type ClassName } from '@/lib/classColors'
 import { cn } from '@/lib/utils'
 import { BreakableName } from './BreakableName'
 import { formatPercent, formatSigned } from './format'
+import { ResultSection } from './ResultSection'
 import type { ClassProbability, ShapExplanation } from './types'
 import { buildWaterfall, type WaterfallRow } from './waterfall'
 
@@ -33,6 +33,11 @@ function amountText(row: WaterfallRow): string {
   return row.kind === 'feature' || row.kind === 'others' ? formatSigned(row.amount) : row.amount.toFixed(2)
 }
 
+/** Ô màu mẫu: chữ giữ màu thường, vì vài màu lớp quá nhạt để tô chữ. */
+function Swatch({ color }: { readonly color: string }) {
+  return <span aria-hidden className="inline-block size-3 rounded-[2px] align-[-1px]" style={{ backgroundColor: color }} />
+}
+
 interface WaterfallRowViewProps {
   readonly row: WaterfallRow
   readonly className: ClassName
@@ -46,7 +51,7 @@ function WaterfallRowView({ row, className, position }: WaterfallRowViewProps) {
   const strong = row.kind === 'bias' || row.kind === 'total'
 
   return (
-    <li className="grid grid-cols-[14.5rem_1fr_4rem] items-center gap-3 text-sm">
+    <li className="grid grid-cols-[15.5rem_1fr_3.25rem] items-center gap-3 text-sm">
       <span className={cn('font-mono text-[13px] leading-tight', strong && 'font-sans text-base font-semibold')}>
         <BreakableName text={row.label} />
       </span>
@@ -75,17 +80,14 @@ export function ShapWaterfall({
   const suggestTrue = trueClass !== null && trueClass !== explained
 
   return (
-    <Card aria-busy={pending} className={cn(pending && 'opacity-60 transition-opacity')}>
-      <CardHeader>
-        <CardTitle className="text-lg">Vì sao? (SHAP, đơn vị logit)</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
+    <div aria-busy={pending} className={cn(pending && 'opacity-60 transition-opacity')}>
+      <ResultSection title="Vì sao? (SHAP, đơn vị logit)">
         <div className="flex flex-wrap items-center gap-3">
           <Label htmlFor="explain-class" className="text-base">
             Giải thích cho lớp
           </Label>
           <Select value={explained} onValueChange={(value) => onSelectClass(value as ClassName)}>
-            <SelectTrigger id="explain-class" className="w-56 text-base" disabled={pending}>
+            <SelectTrigger id="explain-class" className="w-[12.5rem] text-base" disabled={pending}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -104,8 +106,8 @@ export function ShapWaterfall({
         </div>
         <p className="text-sm text-muted-foreground">
           Đơn vị <strong>logit</strong> (điểm thô của LightGBM, chưa qua softmax): raw score = bias + Σ đóng góp.
-          Thanh <span style={{ color: classColor(explained) }}>màu lớp</span> đẩy về lớp {explained}, thanh xám đẩy ra xa
-          (dấu + / − ghi rõ bên phải).
+          Thanh <Swatch color={classColor(explained)} /> màu lớp đẩy về lớp {explained}, thanh{' '}
+          <Swatch color={NEGATIVE_COLOR} /> xám đẩy ra xa (dấu + / − ghi rõ bên phải).
         </p>
         <ul aria-label={`Đóng góp SHAP cho lớp ${explained}`} className="flex flex-col gap-1.5">
           {waterfall.rows.map((row, index) => (
@@ -117,7 +119,7 @@ export function ShapWaterfall({
             />
           ))}
         </ul>
-      </CardContent>
-    </Card>
+      </ResultSection>
+    </div>
   )
 }

@@ -65,12 +65,12 @@ export function CodeField({ info, value, error, note, onChange }: CodeFieldProps
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? errorId(id) : note ? noteId(id) : undefined}
             className={cn(
-              'h-9 w-full justify-between text-base font-normal',
+              'h-8 w-full justify-between border-input text-base font-normal',
               text === '' ? 'text-muted-foreground' : 'text-foreground',
-              error && 'border-destructive ring-3 ring-destructive/20',
+              error && 'border-danger ring-3 ring-danger/20',
             )}
           >
-            <span className="truncate">{display}</span>
+            <span className="truncate" title={display}>{display}</span>
             <ChevronsUpDown className="size-4 shrink-0 opacity-50" />
           </Button>
         </PopoverTrigger>
