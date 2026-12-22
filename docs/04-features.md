@@ -103,8 +103,11 @@ Mỗi tính năng gồm: mục đích, luồng thao tác, quy tắc, tiêu chí 
      confusion matrix.
    - Thiếu cột bắt buộc: không có kết quả, hiện thông báo và **danh sách tên các cột thiếu**.
    - Bảng kết quả phân trang (50 dòng/trang): `#`, lớp dự đoán, độ tin cậy, nhãn thật (nếu có), ✓/✗;
-     lọc chỉ dòng sai.
-   - *Chưa làm*: lọc theo lớp dự đoán, bấm một dòng để xem chi tiết có SHAP, tải kết quả về CSV.
+     lọc theo lớp dự đoán (chỉ liệt kê các lớp có trong file), kết hợp được với "chỉ dòng sai".
+   - Bấm một dòng → hộp thoại chi tiết như F1 (xác suất, sửa lỗi nProbe, waterfall SHAP, đổi lớp cần giải thích): gọi
+     `POST /api/predict` với 33 giá trị raw của dòng (`rows[].features`), không đọc lại file ở trình duyệt.
+   - Nút **Tải CSV kết quả** (sinh ở frontend, tên `<tên file>_results.csv`): **mọi** dòng hợp lệ, không theo bộ lọc;
+     cột `#`, `pred_class`, `confidence`, `true_class` và `correct` (khi có nhãn), `prob_<lớp>` cho 10 lớp.
 
 ### Quy tắc
 

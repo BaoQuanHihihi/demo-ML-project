@@ -3,7 +3,7 @@ import { clampPage, filterRows, isWrong, paginate, PAGE_SIZE } from './table'
 import type { BatchRow } from './types'
 
 function row(n: number, pred: BatchRow['pred_class'], truth: BatchRow['true_class']): BatchRow {
-  return { row: n, pred_class: pred, confidence: 0.9, true_class: truth, probabilities: [] }
+  return { row: n, pred_class: pred, confidence: 0.9, true_class: truth, probabilities: [], features: [] }
 }
 
 const rows = [row(0, 'DDoS', 'DDoS'), row(1, 'Benign', 'DDoS'), row(2, 'XSS', null), row(3, 'DoS', 'DoS')]
@@ -15,17 +15,28 @@ describe('isWrong', () => {
 })
 
 describe('filterRows', () => {
-  test('keeps every row when the filter is off', () => {
-    expect(filterRows(rows, false)).toEqual(rows)
+  const ids = (filters: Parameters<typeof filterRows>[1]) => filterRows(rows, filters).map((r) => r.row)
+
+  test('keeps every row when no filter is set', () => {
+    expect(ids({ onlyWrong: false, predClass: null })).toEqual([0, 1, 2, 3])
   })
 
-  test('keeps only misclassified rows when the filter is on', () => {
-    expect(filterRows(rows, true).map((r) => r.row)).toEqual([1])
+  test('keeps only misclassified rows', () => {
+    expect(ids({ onlyWrong: true, predClass: null })).toEqual([1])
+  })
+
+  test('keeps only rows of the predicted class (not the true class)', () => {
+    expect(ids({ onlyWrong: false, predClass: 'DDoS' })).toEqual([0])
+  })
+
+  test('combines the class filter with the wrong-only filter', () => {
+    expect(ids({ onlyWrong: true, predClass: 'Benign' })).toEqual([1])
+    expect(ids({ onlyWrong: true, predClass: 'DDoS' })).toEqual([])
   })
 
   test('does not mutate its input', () => {
     const copy = [...rows]
-    filterRows(rows, true)
+    filterRows(rows, { onlyWrong: true, predClass: 'Benign' })
     expect(rows).toEqual(copy)
   })
 })

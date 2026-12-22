@@ -63,7 +63,7 @@ export function BatchPage() {
       <FileDrop file={file} disabled={run.isPending} onFileChange={(chosen) => chosen && start(chosen)} />
       {run.isPending && <BatchSkeleton />}
       {run.isError && <BatchError error={run.error} onRetry={() => file && start(file)} />}
-      {run.isSuccess && <BatchResults key={runId} result={run.data} />}
+      {run.isSuccess && <BatchResults key={runId} result={run.data} fileName={file?.name ?? 'batch.csv'} />}
     </div>
   )
 }

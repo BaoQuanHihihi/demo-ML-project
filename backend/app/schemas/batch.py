@@ -37,6 +37,7 @@ class BatchRow(BaseModel):
     confidence: float
     true_class: ClassName | None
     probabilities: list[float]  # theo class_id
+    features: list[int | float]  # 33 giá trị raw (chưa sửa) theo thứ tự FEATURE_NAMES
 
 
 class BatchResponse(BaseModel):

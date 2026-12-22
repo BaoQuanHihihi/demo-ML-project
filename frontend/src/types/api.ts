@@ -209,6 +209,8 @@ export interface components {
             true_class: ("Benign" | "Scanning" | "XSS" | "DDoS" | "Password" | "DoS" | "Injection" | "Backdoor" | "MITM" | "Ransomware") | null;
             /** Probabilities */
             probabilities: number[];
+            /** Features */
+            features: (number)[];
         };
         /** Body_batch_api_batch_post */
         Body_batch_api_batch_post: {

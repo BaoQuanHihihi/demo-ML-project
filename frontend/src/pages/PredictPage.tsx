@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { FlowForm } from '@/features/predict/FlowForm'
 import { ProbabilityChart } from '@/features/predict/ProbabilityChart'
-import { ResultHeader } from '@/features/predict/ResultHeader'
+import { OriginVerdict, ResultHeader } from '@/features/predict/ResultHeader'
 import { SamplePicker } from '@/features/predict/SamplePicker'
 import { ShapWaterfall } from '@/features/predict/ShapWaterfall'
 import { TransformsPanel } from '@/features/predict/TransformsPanel'
@@ -72,7 +72,10 @@ function PredictWorkspace({ meta }: { readonly meta: MetaResponse }) {
         {result === null && !session.isPending && <EmptyResult />}
         {result !== null && (
           <>
-            <ResultHeader response={result.response} origin={result.origin} />
+            <ResultHeader
+              response={result.response}
+              verdict={<OriginVerdict response={result.response} origin={result.origin} />}
+            />
             <ProbabilityChart
               probabilities={result.response.probabilities}
               predictedName={result.response.predicted.class_name}

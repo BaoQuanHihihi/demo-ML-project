@@ -10,7 +10,7 @@ import numpy as np
 from app.schemas.batch import BatchResponse, BatchRow
 from app.services.batch_metrics import compute_metrics
 from app.services.batch_parse import ParsedBatch, parse_batch
-from app.services.catalog import CLASS_NAMES
+from app.services.catalog import CLASS_NAMES, FEATURE_NAMES
 from app.services.model_service import ModelService
 
 
@@ -21,6 +21,8 @@ def _distribution(pred_ids: np.ndarray) -> dict[str, int]:
 
 def _rows(parsed: ParsedBatch, probabilities: np.ndarray, pred_ids: np.ndarray) -> list[BatchRow]:
     true_ids = parsed.label_ids
+    # Gom theo cột để giữ kiểu: số nguyên ra int, chỉ L7_PROTO ra float.
+    raw_values = list(zip(*(parsed.raw[name].tolist() for name in FEATURE_NAMES), strict=True))
     return [
         BatchRow(
             row=int(parsed.row_numbers[i]),
@@ -28,6 +30,7 @@ def _rows(parsed: ParsedBatch, probabilities: np.ndarray, pred_ids: np.ndarray) 
             confidence=float(probabilities[i, pred_ids[i]]),
             true_class=None if true_ids is None else CLASS_NAMES[true_ids[i]],
             probabilities=probabilities[i].tolist(),
+            features=list(raw_values[i]),
         )
         for i in range(parsed.n_valid)
     ]

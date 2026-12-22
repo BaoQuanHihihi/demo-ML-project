@@ -7,7 +7,7 @@ import { ResultsTable } from './ResultsTable'
 import type { BatchResponse } from './types'
 
 /** Toàn bộ khu kết quả của một lần chạy (tóm tắt, chỉ số nếu có nhãn, phân bố, confusion matrix, bảng). */
-export function BatchResults({ result }: { readonly result: BatchResponse }) {
+export function BatchResults({ result, fileName }: { readonly result: BatchResponse; readonly fileName: string }) {
   const { metrics } = result
   return (
     <>
@@ -24,7 +24,7 @@ export function BatchResults({ result }: { readonly result: BatchResponse }) {
           </CardContent>
         </Card>
       )}
-      <ResultsTable rows={result.rows} hasLabels={metrics !== null} />
+      <ResultsTable rows={result.rows} hasLabels={metrics !== null} fileName={fileName} />
     </>
   )
 }

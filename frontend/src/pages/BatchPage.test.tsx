@@ -7,7 +7,7 @@ import { CLASS_NAMES } from '@/lib/classColors'
 import { BatchPage } from './BatchPage'
 
 function makeRow(n: number, pred: BatchRow['pred_class'], truth: BatchRow['true_class']): BatchRow {
-  return { row: n, pred_class: pred, confidence: 0.99, true_class: truth, probabilities: [] }
+  return { row: n, pred_class: pred, confidence: 0.99, true_class: truth, probabilities: [], features: [] }
 }
 
 function makeResponse(overrides: Partial<BatchResponse> = {}): BatchResponse {

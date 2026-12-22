@@ -28,6 +28,7 @@ ATTACK_ISSUE = f"{ATTACK_COLUMN} không phải tên lớp hợp lệ"
 class ParsedBatch:
     n_rows: int
     row_numbers: np.ndarray  # vị trí gốc (từ 0) của các dòng hợp lệ
+    raw: pd.DataFrame  # dòng hợp lệ, 33 giá trị gốc (chưa sửa), cùng thứ tự với `features`
     features: pd.DataFrame  # dòng hợp lệ, 33 đặc trưng đã sửa theo thứ tự model, index 0..n_valid-1
     label_ids: np.ndarray | None  # id lớp thật của dòng hợp lệ; None khi file không có cột `Attack`
     rejected: tuple[RejectedRow, ...]  # tối đa `MAX_REPORTED_REJECTIONS` dòng lỗi đầu tiên
@@ -121,6 +122,7 @@ def parse_batch(raw: bytes, *, max_rows: int) -> ParsedBatch:
     return ParsedBatch(
         n_rows=n_rows,
         row_numbers=row_numbers,
+        raw=conversion.raw.loc[keep].reset_index(drop=True),
         features=conversion.processed.loc[keep].reset_index(drop=True),
         label_ids=None if labels is None else labels.to_numpy(dtype=np.int64, na_value=-1)[row_numbers],
         rejected=_reported(reasons),

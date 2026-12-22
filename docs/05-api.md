@@ -201,7 +201,7 @@ Lỗi: `422` thiếu cột, cột bị lặp (`issue: "cột bị lặp"`), dòn
     "confusion_matrix": { "labels": ["Benign", "..."], "counts": [[0]] }
   },
   "rows": [{ "row": 0, "pred_class": "DDoS", "confidence": 0.99,
-             "true_class": "DDoS", "probabilities": [0.0, "..."] }]
+             "true_class": "DDoS", "probabilities": [0.0, "..."], "features": [6, 7.178, "..."] }]
 }
 ```
 - `metrics` = `null` khi file không có cột `Attack`.
@@ -210,6 +210,8 @@ Lỗi: `422` thiếu cột, cột bị lặp (`issue: "cột bị lặp"`), dòn
 - Dòng có nhãn `Attack` không hợp lệ bị loại như dòng lỗi (không tính vào `metrics`).
 - Macro-F1 trung bình trên các lớp có trong nhãn thật hoặc dự đoán; `confusion_matrix` luôn đủ 10×10;
   `class_distribution` bỏ lớp có 0 dòng dự đoán; `per_class` chỉ gồm lớp xuất hiện trong nhãn thật hoặc dự đoán.
+- `rows[].features`: 33 giá trị **raw** của dòng (chưa sửa nProbe) theo thứ tự `FEATURE_NAMES`. Gắn lại tên cột rồi gửi
+  vào `POST /api/predict` sẽ cho đúng xác suất của dòng đó (dùng cho phần xem chi tiết).
 - `rows` trả đủ (≤ 50,000); phân trang/lọc làm ở frontend.
 
 ### `POST /api/batch/sample/{name}`

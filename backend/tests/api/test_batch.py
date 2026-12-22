@@ -96,6 +96,17 @@ def test_raw_values_go_through_preprocessing_before_the_model(stub_client):
     assert seen[0].loc[0, ["L7_PROTO", "ICMP_TYPE"]].tolist() == [7.178, 0]  # ICMP_TYPE rác của TCP → 0
 
 
+def test_rows_carry_the_33_raw_values_in_feature_order_before_repair(client):
+    raw = make_raw_csv([{"OUT_BYTES": "x"}, {"ICMP_TYPE": 32256, "L7_PROTO": 7.178}, {}])
+
+    rows = _upload(client, raw).json()["rows"]
+
+    first = dict(zip(FEATURE_NAMES, rows[0]["features"], strict=True))
+    assert rows[0]["row"] == 1  # dòng lỗi phía trước không làm lệch giá trị
+    assert (first["ICMP_TYPE"], first["L7_PROTO"]) == (32256, 7.178)  # giá trị gốc, chưa sửa
+    assert isinstance(first["IN_BYTES"], int)
+
+
 def test_rejected_rows_are_reported_and_row_numbers_keep_original_position(client):
     raw = make_raw_csv(
         [{"OUT_BYTES": 1}, {"OUT_BYTES": "abc"}, {"OUT_BYTES": 2}, {"PROTOCOL": 500}, {"OUT_BYTES": 3}]
@@ -326,3 +337,14 @@ def test_ac3_3_5000_rows_under_5_seconds(real_client):
     body = real_client.post("/api/batch/sample/batch_mixed").json()
 
     assert body["elapsed_ms"] < 5000
+
+
+@pytest.mark.model
+def test_row_features_sent_to_predict_reproduce_the_batch_probabilities(real_client):
+    rows = real_client.post("/api/batch/sample/batch_small").json()["rows"]
+
+    for row in rows[:20]:
+        features = dict(zip(FEATURE_NAMES, row["features"], strict=True))
+        predicted = real_client.post("/api/predict", json={"features": features, "explain": False}).json()
+        by_id = sorted(predicted["probabilities"], key=lambda item: item["class_id"])
+        assert [item["probability"] for item in by_id] == pytest.approx(row["probabilities"], abs=TOL)

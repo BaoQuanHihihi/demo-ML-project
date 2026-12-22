@@ -19,8 +19,15 @@ export function isWrong(row: BatchRow): boolean {
   return row.true_class !== null && row.true_class !== row.pred_class
 }
 
-export function filterRows(rows: readonly BatchRow[], onlyWrong: boolean): readonly BatchRow[] {
-  return onlyWrong ? rows.filter(isWrong) : rows
+export interface RowFilters {
+  readonly onlyWrong: boolean
+  /** `null` = mọi lớp. */
+  readonly predClass: BatchRow['pred_class'] | null
+}
+
+export function filterRows(rows: readonly BatchRow[], { onlyWrong, predClass }: RowFilters): readonly BatchRow[] {
+  if (!onlyWrong && predClass === null) return rows
+  return rows.filter((row) => (!onlyWrong || isWrong(row)) && (predClass === null || row.pred_class === predClass))
 }
 
 export function clampPage(page: number, pageCount: number): number {

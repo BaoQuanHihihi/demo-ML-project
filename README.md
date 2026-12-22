@@ -8,7 +8,7 @@ Tính năng (ứng với 3 mục trên thanh bên):
 
 - **Mẫu đơn lẻ**: nhập một luồng NetFlow gốc (hoặc lấy mẫu từ tập test) → lớp dự đoán, xác suất 10 lớp, các
   giá trị nProbe ghi sai đã được sửa, giải thích TreeSHAP cục bộ.
-- **Phân tích hàng loạt**: tải CSV NetFlow lên → bảng dự đoán, phân bố lớp, chỉ số nếu file có nhãn.
+- **Phân tích hàng loạt**: tải CSV NetFlow lên → bảng dự đoán, phân bố lớp, chỉ số nếu file có nhãn; lọc theo lớp, xem SHAP từng dòng, tải kết quả CSV.
 - **Kết quả**: chỉ số trên tập test qua 5 seed, so sánh 4 model ở 33 và 8 đặc trưng, F1 từng lớp, confusion matrix.
 
 Đặc tả chi tiết: [`docs/`](docs/README.md).

@@ -12,7 +12,7 @@ export function TransformsPanel({ transforms }: { readonly transforms: readonly 
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
         <p className="text-sm text-muted-foreground">
-          Model nhận đủ 33 đặc trưng bạn nhập; chỉ những giá trị nProbe ghi sai (tràn số, rác bộ nhớ) mới được sửa, đúng
+          Model nhận đủ 33 đặc trưng của luồng này; chỉ những giá trị nProbe ghi sai (tràn số, rác bộ nhớ) mới được sửa, đúng
           như lúc huấn luyện:
         </p>
         {transforms.length === 0 ? (
