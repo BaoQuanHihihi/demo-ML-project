@@ -1,5 +1,8 @@
 # --- Hướng dẫn cho trợ lý AI: chỉ giữ ở máy cá nhân ---
 /CLAUDE.md
+/PRODUCT.md
+/.claude/
+/.impeccable/
 
 # --- Model: người dùng tự copy từ ML-project-20261 (xem backend/models/README.md) ---
 /backend/models/*
