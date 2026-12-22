@@ -1,0 +1,35 @@
+# --- Hướng dẫn cho trợ lý AI: chỉ giữ ở máy cá nhân ---
+/CLAUDE.md
+
+# --- Model: người dùng tự copy từ ML-project-20261 (xem backend/models/README.md) ---
+/backend/models/*
+!/backend/models/README.md
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# --- Node / frontend ---
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+coverage/
+
+# --- Môi trường & bí mật ---
+.env
+.env.*
+!.env.example
+
+# --- Hệ điều hành / editor ---
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json

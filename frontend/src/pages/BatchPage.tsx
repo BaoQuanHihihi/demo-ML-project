@@ -1,0 +1,69 @@
+import { useState } from 'react'
+import { ErrorAlert } from '@/components/ErrorAlert'
+import { Skeleton } from '@/components/ui/skeleton'
+import { BatchResults } from '@/features/batch/BatchResults'
+import { FileDrop } from '@/features/batch/FileDrop'
+import { describeDetails, missingColumns } from '@/features/batch/errorDetails'
+import { useBatchRun } from '@/features/batch/batchApi'
+import { ApiError } from '@/lib/api'
+
+function BatchSkeleton() {
+  return (
+    <div role="status" aria-label="Đang phân loại" className="flex flex-col gap-4">
+      <Skeleton className="h-32 w-full" />
+      <Skeleton className="h-48 w-full" />
+      <Skeleton className="h-72 w-full" />
+    </div>
+  )
+}
+
+function BatchError({ error, onRetry }: { readonly error: unknown; readonly onRetry: () => void }) {
+  const details = error instanceof ApiError ? error.details : null
+  const missing = missingColumns(details)
+  const lines = describeDetails(details, { skipMissingColumns: true })
+  return (
+    <div className="flex flex-col gap-3">
+      <ErrorAlert error={error} onRetry={onRetry} />
+      {missing.length > 0 && (
+        <div className="flex flex-col gap-1">
+          <h3 className="text-base font-medium">Cột bị thiếu ({missing.length})</h3>
+          <ul aria-label="Cột bị thiếu" className="flex flex-wrap gap-2">
+            {missing.map((name) => (
+              <li key={name} className="rounded-md border bg-muted px-2 py-0.5 font-mono text-sm">
+                {name}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {lines.length > 0 && (
+        <ul aria-label="Chi tiết lỗi" className="list-disc pl-6 text-base">
+          {lines.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+export function BatchPage() {
+  const [file, setFile] = useState<File | null>(null)
+  const [runId, setRunId] = useState(0)
+  const run = useBatchRun()
+
+  function start(chosen: File) {
+    setFile(chosen)
+    setRunId((id) => id + 1) // làm mới trạng thái bảng (trang, bộ lọc) của lần chạy trước
+    run.mutate(chosen)
+  }
+
+  return (
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto pr-1 *:shrink-0">
+      <FileDrop file={file} disabled={run.isPending} onFileChange={(chosen) => chosen && start(chosen)} />
+      {run.isPending && <BatchSkeleton />}
+      {run.isError && <BatchError error={run.error} onRetry={() => file && start(file)} />}
+      {run.isSuccess && <BatchResults key={runId} result={run.data} />}
+    </div>
+  )
+}

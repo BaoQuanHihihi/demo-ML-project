@@ -1,0 +1,47 @@
+[project]
+name = "demo-ml-project-backend"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "fastapi>=0.168.3",
+    "lightgbm==4.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=27.0.0",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
+    "scikit-learn>=1.10.0",
+    "uvicorn[standard]>=0.58.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py314"
+src = [".", "../scripts"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# ../scripts: test cho scripts/export_samples.py (import export_samples, export_lib.*)
+pythonpath = ["../scripts"]
+addopts = "-ra"
+markers = [
+    "model: cần model thật (backend/models/lightgbm-33/model.txt); tự skip khi thiếu",
+    "export: chạy lại cả script trên CSV gốc 2,7 GB (~30 giây); bỏ qua bằng `-m 'not export'`",
+]
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true

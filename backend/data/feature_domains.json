@@ -1,0 +1,2004 @@
+{
+  "source": "data/processed/dataset.parquet (train)",
+  "n_rows": 622857,
+  "features": {
+    "PROTOCOL": {
+      "kind": "code",
+      "n_values": 5,
+      "values": [
+        {
+          "value": 1,
+          "label": "ICMP",
+          "count": 8453
+        },
+        {
+          "value": 2,
+          "label": "IGMP",
+          "count": 1149
+        },
+        {
+          "value": 6,
+          "label": "TCP",
+          "count": 542703
+        },
+        {
+          "value": 17,
+          "label": "UDP",
+          "count": 69827
+        },
+        {
+          "value": 58,
+          "label": "ICMPv6",
+          "count": 725
+        }
+      ]
+    },
+    "L7_PROTO": {
+      "kind": "code",
+      "n_values": 199,
+      "values": [
+        {
+          "value": 0.0,
+          "label": null,
+          "count": 187568
+        },
+        {
+          "value": 1.0,
+          "label": null,
+          "count": 2411
+        },
+        {
+          "value": 1.178,
+          "label": null,
+          "count": 31
+        },
+        {
+          "value": 2.0,
+          "label": null,
+          "count": 770
+        },
+        {
+          "value": 2.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 3.0,
+          "label": null,
+          "count": 697
+        },
+        {
+          "value": 3.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 4.0,
+          "label": null,
+          "count": 1001
+        },
+        {
+          "value": 5.0,
+          "label": null,
+          "count": 544
+        },
+        {
+          "value": 5.119,
+          "label": null,
+          "count": 47
+        },
+        {
+          "value": 5.12,
+          "label": null,
+          "count": 31
+        },
+        {
+          "value": 5.124,
+          "label": null,
+          "count": 143
+        },
+        {
+          "value": 5.125,
+          "label": null,
+          "count": 119
+        },
+        {
+          "value": 5.126,
+          "label": null,
+          "count": 1136
+        },
+        {
+          "value": 5.14,
+          "label": null,
+          "count": 9
+        },
+        {
+          "value": 5.147,
+          "label": null,
+          "count": 106
+        },
+        {
+          "value": 5.169,
+          "label": null,
+          "count": 1439
+        },
+        {
+          "value": 5.176,
+          "label": null,
+          "count": 188
+        },
+        {
+          "value": 5.178,
+          "label": null,
+          "count": 1049
+        },
+        {
+          "value": 5.203,
+          "label": null,
+          "count": 48
+        },
+        {
+          "value": 5.212,
+          "label": null,
+          "count": 2704
+        },
+        {
+          "value": 5.219,
+          "label": null,
+          "count": 81
+        },
+        {
+          "value": 5.22,
+          "label": null,
+          "count": 90
+        },
+        {
+          "value": 5.221,
+          "label": null,
+          "count": 14
+        },
+        {
+          "value": 5.233,
+          "label": null,
+          "count": 6
+        },
+        {
+          "value": 5.239,
+          "label": null,
+          "count": 123
+        },
+        {
+          "value": 5.24,
+          "label": null,
+          "count": 98
+        },
+        {
+          "value": 5.68,
+          "label": null,
+          "count": 158
+        },
+        {
+          "value": 5.7,
+          "label": null,
+          "count": 18
+        },
+        {
+          "value": 7.0,
+          "label": null,
+          "count": 336758
+        },
+        {
+          "value": 7.119,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 7.125,
+          "label": null,
+          "count": 13
+        },
+        {
+          "value": 7.126,
+          "label": null,
+          "count": 44
+        },
+        {
+          "value": 7.131,
+          "label": null,
+          "count": 62
+        },
+        {
+          "value": 7.133,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 7.14,
+          "label": null,
+          "count": 43
+        },
+        {
+          "value": 7.141,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 7.147,
+          "label": null,
+          "count": 50
+        },
+        {
+          "value": 7.169,
+          "label": null,
+          "count": 49
+        },
+        {
+          "value": 7.178,
+          "label": null,
+          "count": 27257
+        },
+        {
+          "value": 7.212,
+          "label": null,
+          "count": 309
+        },
+        {
+          "value": 7.213,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 7.219,
+          "label": null,
+          "count": 9
+        },
+        {
+          "value": 7.22,
+          "label": null,
+          "count": 12
+        },
+        {
+          "value": 7.221,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 7.225,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 7.239,
+          "label": null,
+          "count": 4
+        },
+        {
+          "value": 7.246,
+          "label": null,
+          "count": 4
+        },
+        {
+          "value": 7.68,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 9.169,
+          "label": null,
+          "count": 26
+        },
+        {
+          "value": 9.178,
+          "label": null,
+          "count": 19
+        },
+        {
+          "value": 10.0,
+          "label": null,
+          "count": 651
+        },
+        {
+          "value": 10.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 11.0,
+          "label": null,
+          "count": 126
+        },
+        {
+          "value": 13.0,
+          "label": null,
+          "count": 70
+        },
+        {
+          "value": 13.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 15.0,
+          "label": null,
+          "count": 39
+        },
+        {
+          "value": 15.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 17.0,
+          "label": null,
+          "count": 140
+        },
+        {
+          "value": 17.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 19.0,
+          "label": null,
+          "count": 152
+        },
+        {
+          "value": 20.0,
+          "label": null,
+          "count": 335
+        },
+        {
+          "value": 23.0,
+          "label": null,
+          "count": 183
+        },
+        {
+          "value": 28.0,
+          "label": null,
+          "count": 50
+        },
+        {
+          "value": 29.0,
+          "label": null,
+          "count": 343
+        },
+        {
+          "value": 29.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 37.0,
+          "label": null,
+          "count": 9
+        },
+        {
+          "value": 37.7,
+          "label": null,
+          "count": 7
+        },
+        {
+          "value": 40.0,
+          "label": null,
+          "count": 5
+        },
+        {
+          "value": 41.0,
+          "label": null,
+          "count": 858
+        },
+        {
+          "value": 41.178,
+          "label": null,
+          "count": 3
+        },
+        {
+          "value": 42.0,
+          "label": null,
+          "count": 40
+        },
+        {
+          "value": 43.0,
+          "label": null,
+          "count": 3
+        },
+        {
+          "value": 44.0,
+          "label": null,
+          "count": 16
+        },
+        {
+          "value": 47.0,
+          "label": null,
+          "count": 32
+        },
+        {
+          "value": 47.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 50.0,
+          "label": null,
+          "count": 85
+        },
+        {
+          "value": 51.0,
+          "label": null,
+          "count": 298
+        },
+        {
+          "value": 65.0,
+          "label": null,
+          "count": 18
+        },
+        {
+          "value": 65.178,
+          "label": null,
+          "count": 3
+        },
+        {
+          "value": 77.0,
+          "label": null,
+          "count": 511
+        },
+        {
+          "value": 77.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 78.0,
+          "label": null,
+          "count": 71
+        },
+        {
+          "value": 79.0,
+          "label": null,
+          "count": 109
+        },
+        {
+          "value": 79.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 81.119,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 81.125,
+          "label": null,
+          "count": 3
+        },
+        {
+          "value": 81.126,
+          "label": null,
+          "count": 47
+        },
+        {
+          "value": 81.169,
+          "label": null,
+          "count": 15
+        },
+        {
+          "value": 81.178,
+          "label": null,
+          "count": 36
+        },
+        {
+          "value": 81.219,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 81.22,
+          "label": null,
+          "count": 3
+        },
+        {
+          "value": 81.221,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 85.0,
+          "label": null,
+          "count": 36
+        },
+        {
+          "value": 85.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 88.0,
+          "label": null,
+          "count": 155
+        },
+        {
+          "value": 88.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 89.0,
+          "label": null,
+          "count": 734
+        },
+        {
+          "value": 89.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 89.7,
+          "label": null,
+          "count": 1288
+        },
+        {
+          "value": 91.0,
+          "label": null,
+          "count": 41635
+        },
+        {
+          "value": 91.119,
+          "label": null,
+          "count": 13
+        },
+        {
+          "value": 91.12,
+          "label": null,
+          "count": 7
+        },
+        {
+          "value": 91.124,
+          "label": null,
+          "count": 15
+        },
+        {
+          "value": 91.125,
+          "label": null,
+          "count": 80
+        },
+        {
+          "value": 91.126,
+          "label": null,
+          "count": 456
+        },
+        {
+          "value": 91.14,
+          "label": null,
+          "count": 10
+        },
+        {
+          "value": 91.147,
+          "label": null,
+          "count": 31
+        },
+        {
+          "value": 91.169,
+          "label": null,
+          "count": 45
+        },
+        {
+          "value": 91.176,
+          "label": null,
+          "count": 9
+        },
+        {
+          "value": 91.178,
+          "label": null,
+          "count": 844
+        },
+        {
+          "value": 91.212,
+          "label": null,
+          "count": 1049
+        },
+        {
+          "value": 91.219,
+          "label": null,
+          "count": 58
+        },
+        {
+          "value": 91.22,
+          "label": null,
+          "count": 15
+        },
+        {
+          "value": 91.221,
+          "label": null,
+          "count": 6
+        },
+        {
+          "value": 91.23,
+          "label": null,
+          "count": 519
+        },
+        {
+          "value": 91.233,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 91.239,
+          "label": null,
+          "count": 192
+        },
+        {
+          "value": 91.24,
+          "label": null,
+          "count": 4
+        },
+        {
+          "value": 91.241,
+          "label": null,
+          "count": 10
+        },
+        {
+          "value": 91.29,
+          "label": null,
+          "count": 603
+        },
+        {
+          "value": 91.51,
+          "label": null,
+          "count": 626
+        },
+        {
+          "value": 91.68,
+          "label": null,
+          "count": 180
+        },
+        {
+          "value": 91.7,
+          "label": null,
+          "count": 53
+        },
+        {
+          "value": 92.0,
+          "label": null,
+          "count": 1205
+        },
+        {
+          "value": 92.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 95.0,
+          "label": null,
+          "count": 23
+        },
+        {
+          "value": 97.0,
+          "label": null,
+          "count": 43
+        },
+        {
+          "value": 97.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 100.0,
+          "label": null,
+          "count": 48
+        },
+        {
+          "value": 111.0,
+          "label": null,
+          "count": 42
+        },
+        {
+          "value": 111.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 112.0,
+          "label": null,
+          "count": 49
+        },
+        {
+          "value": 112.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 114.0,
+          "label": null,
+          "count": 56
+        },
+        {
+          "value": 114.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 127.0,
+          "label": null,
+          "count": 429
+        },
+        {
+          "value": 127.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 131.0,
+          "label": null,
+          "count": 598
+        },
+        {
+          "value": 131.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 131.7,
+          "label": null,
+          "count": 397
+        },
+        {
+          "value": 132.0,
+          "label": null,
+          "count": 39
+        },
+        {
+          "value": 138.0,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 139.0,
+          "label": null,
+          "count": 138
+        },
+        {
+          "value": 139.7,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 144.0,
+          "label": null,
+          "count": 12
+        },
+        {
+          "value": 146.0,
+          "label": null,
+          "count": 47
+        },
+        {
+          "value": 146.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 148.0,
+          "label": null,
+          "count": 8
+        },
+        {
+          "value": 150.0,
+          "label": null,
+          "count": 25
+        },
+        {
+          "value": 150.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 151.0,
+          "label": null,
+          "count": 8
+        },
+        {
+          "value": 151.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 153.0,
+          "label": null,
+          "count": 9
+        },
+        {
+          "value": 154.0,
+          "label": null,
+          "count": 15
+        },
+        {
+          "value": 155.0,
+          "label": null,
+          "count": 9
+        },
+        {
+          "value": 155.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 158.0,
+          "label": null,
+          "count": 125
+        },
+        {
+          "value": 158.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 159.0,
+          "label": null,
+          "count": 20
+        },
+        {
+          "value": 161.0,
+          "label": null,
+          "count": 59
+        },
+        {
+          "value": 164.0,
+          "label": null,
+          "count": 48
+        },
+        {
+          "value": 166.0,
+          "label": null,
+          "count": 40
+        },
+        {
+          "value": 166.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 167.0,
+          "label": null,
+          "count": 177
+        },
+        {
+          "value": 170.0,
+          "label": null,
+          "count": 95
+        },
+        {
+          "value": 170.126,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 170.178,
+          "label": null,
+          "count": 25
+        },
+        {
+          "value": 170.22,
+          "label": null,
+          "count": 10
+        },
+        {
+          "value": 172.0,
+          "label": null,
+          "count": 34
+        },
+        {
+          "value": 174.0,
+          "label": null,
+          "count": 37
+        },
+        {
+          "value": 174.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 175.0,
+          "label": null,
+          "count": 68
+        },
+        {
+          "value": 175.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 178.0,
+          "label": null,
+          "count": 276
+        },
+        {
+          "value": 182.0,
+          "label": null,
+          "count": 27
+        },
+        {
+          "value": 184.0,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 190.0,
+          "label": null,
+          "count": 24
+        },
+        {
+          "value": 196.0,
+          "label": null,
+          "count": 8
+        },
+        {
+          "value": 196.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 206.0,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 209.0,
+          "label": null,
+          "count": 10
+        },
+        {
+          "value": 213.0,
+          "label": null,
+          "count": 49
+        },
+        {
+          "value": 213.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 222.0,
+          "label": null,
+          "count": 83
+        },
+        {
+          "value": 222.178,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 226.0,
+          "label": null,
+          "count": 30
+        },
+        {
+          "value": 229.0,
+          "label": null,
+          "count": 5
+        },
+        {
+          "value": 231.0,
+          "label": null,
+          "count": 15
+        },
+        {
+          "value": 231.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 237.0,
+          "label": null,
+          "count": 8
+        },
+        {
+          "value": 237.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 238.0,
+          "label": null,
+          "count": 48
+        },
+        {
+          "value": 238.178,
+          "label": null,
+          "count": 3
+        },
+        {
+          "value": 243.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 244.0,
+          "label": null,
+          "count": 30
+        },
+        {
+          "value": 245.0,
+          "label": null,
+          "count": 8
+        },
+        {
+          "value": 245.178,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 248.0,
+          "label": null,
+          "count": 5
+        }
+      ]
+    },
+    "IN_BYTES": {
+      "kind": "numerical",
+      "min": 28.0,
+      "p1": 40.0,
+      "p50": 954.0,
+      "p99": 11725.439999999944,
+      "max": 301926201.0
+    },
+    "IN_PKTS": {
+      "kind": "numerical",
+      "min": 1.0,
+      "p1": 1.0,
+      "p50": 7.0,
+      "p99": 93.0,
+      "max": 469281.0
+    },
+    "OUT_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 1272.0,
+      "p99": 13800.0,
+      "max": 137535828.0
+    },
+    "OUT_PKTS": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 6.0,
+      "p99": 34.0,
+      "max": 367218.0
+    },
+    "TCP_FLAGS": {
+      "kind": "code",
+      "n_values": 33,
+      "values": [
+        {
+          "value": 0,
+          "label": "Không có cờ",
+          "count": 80155
+        },
+        {
+          "value": 2,
+          "label": "SYN",
+          "count": 7296
+        },
+        {
+          "value": 4,
+          "label": "RST",
+          "count": 49
+        },
+        {
+          "value": 6,
+          "label": "SYN|RST",
+          "count": 307
+        },
+        {
+          "value": 16,
+          "label": "ACK",
+          "count": 667
+        },
+        {
+          "value": 17,
+          "label": "FIN|ACK",
+          "count": 3845
+        },
+        {
+          "value": 18,
+          "label": "SYN|ACK",
+          "count": 12617
+        },
+        {
+          "value": 19,
+          "label": "FIN|SYN|ACK",
+          "count": 25655
+        },
+        {
+          "value": 20,
+          "label": "RST|ACK",
+          "count": 295
+        },
+        {
+          "value": 21,
+          "label": "FIN|RST|ACK",
+          "count": 264
+        },
+        {
+          "value": 22,
+          "label": "SYN|RST|ACK",
+          "count": 10944
+        },
+        {
+          "value": 23,
+          "label": "FIN|SYN|RST|ACK",
+          "count": 245
+        },
+        {
+          "value": 24,
+          "label": "PSH|ACK",
+          "count": 5032
+        },
+        {
+          "value": 25,
+          "label": "FIN|PSH|ACK",
+          "count": 15081
+        },
+        {
+          "value": 26,
+          "label": "SYN|PSH|ACK",
+          "count": 22978
+        },
+        {
+          "value": 27,
+          "label": "FIN|SYN|PSH|ACK",
+          "count": 391631
+        },
+        {
+          "value": 28,
+          "label": "RST|PSH|ACK",
+          "count": 2677
+        },
+        {
+          "value": 29,
+          "label": "FIN|RST|PSH|ACK",
+          "count": 2431
+        },
+        {
+          "value": 30,
+          "label": "SYN|RST|PSH|ACK",
+          "count": 13102
+        },
+        {
+          "value": 31,
+          "label": "FIN|SYN|RST|PSH|ACK",
+          "count": 21093
+        },
+        {
+          "value": 41,
+          "label": "FIN|PSH|URG",
+          "count": 6154
+        },
+        {
+          "value": 43,
+          "label": "FIN|SYN|PSH|URG",
+          "count": 16
+        },
+        {
+          "value": 59,
+          "label": "FIN|SYN|PSH|ACK|URG",
+          "count": 22
+        },
+        {
+          "value": 152,
+          "label": "PSH|ACK|CWR",
+          "count": 40
+        },
+        {
+          "value": 157,
+          "label": "FIN|RST|PSH|ACK|CWR",
+          "count": 1
+        },
+        {
+          "value": 194,
+          "label": "SYN|ECE|CWR",
+          "count": 1
+        },
+        {
+          "value": 211,
+          "label": "FIN|SYN|ACK|ECE|CWR",
+          "count": 3
+        },
+        {
+          "value": 214,
+          "label": "SYN|RST|ACK|ECE|CWR",
+          "count": 5
+        },
+        {
+          "value": 215,
+          "label": "FIN|SYN|RST|ACK|ECE|CWR",
+          "count": 2
+        },
+        {
+          "value": 218,
+          "label": "SYN|PSH|ACK|ECE|CWR",
+          "count": 13
+        },
+        {
+          "value": 219,
+          "label": "FIN|SYN|PSH|ACK|ECE|CWR",
+          "count": 178
+        },
+        {
+          "value": 222,
+          "label": "SYN|RST|PSH|ACK|ECE|CWR",
+          "count": 2
+        },
+        {
+          "value": 223,
+          "label": "FIN|SYN|RST|PSH|ACK|ECE|CWR",
+          "count": 56
+        }
+      ]
+    },
+    "CLIENT_TCP_FLAGS": {
+      "kind": "code",
+      "n_values": 32,
+      "values": [
+        {
+          "value": 0,
+          "label": "Không có cờ",
+          "count": 80159
+        },
+        {
+          "value": 2,
+          "label": "SYN",
+          "count": 16604
+        },
+        {
+          "value": 4,
+          "label": "RST",
+          "count": 247
+        },
+        {
+          "value": 6,
+          "label": "SYN|RST",
+          "count": 5120
+        },
+        {
+          "value": 16,
+          "label": "ACK",
+          "count": 1755
+        },
+        {
+          "value": 17,
+          "label": "FIN|ACK",
+          "count": 4056
+        },
+        {
+          "value": 18,
+          "label": "SYN|ACK",
+          "count": 28510
+        },
+        {
+          "value": 19,
+          "label": "FIN|SYN|ACK",
+          "count": 13892
+        },
+        {
+          "value": 20,
+          "label": "RST|ACK",
+          "count": 355
+        },
+        {
+          "value": 21,
+          "label": "FIN|RST|ACK",
+          "count": 91
+        },
+        {
+          "value": 22,
+          "label": "SYN|RST|ACK",
+          "count": 1446
+        },
+        {
+          "value": 23,
+          "label": "FIN|SYN|RST|ACK",
+          "count": 149
+        },
+        {
+          "value": 24,
+          "label": "PSH|ACK",
+          "count": 8253
+        },
+        {
+          "value": 25,
+          "label": "FIN|PSH|ACK",
+          "count": 13478
+        },
+        {
+          "value": 26,
+          "label": "SYN|PSH|ACK",
+          "count": 119545
+        },
+        {
+          "value": 27,
+          "label": "FIN|SYN|PSH|ACK",
+          "count": 291186
+        },
+        {
+          "value": 28,
+          "label": "RST|PSH|ACK",
+          "count": 3021
+        },
+        {
+          "value": 29,
+          "label": "FIN|RST|PSH|ACK",
+          "count": 215
+        },
+        {
+          "value": 30,
+          "label": "SYN|RST|PSH|ACK",
+          "count": 21780
+        },
+        {
+          "value": 31,
+          "label": "FIN|SYN|RST|PSH|ACK",
+          "count": 6509
+        },
+        {
+          "value": 41,
+          "label": "FIN|PSH|URG",
+          "count": 6156
+        },
+        {
+          "value": 43,
+          "label": "FIN|SYN|PSH|URG",
+          "count": 33
+        },
+        {
+          "value": 152,
+          "label": "PSH|ACK|CWR",
+          "count": 36
+        },
+        {
+          "value": 157,
+          "label": "FIN|RST|PSH|ACK|CWR",
+          "count": 1
+        },
+        {
+          "value": 194,
+          "label": "SYN|ECE|CWR",
+          "count": 2
+        },
+        {
+          "value": 198,
+          "label": "SYN|RST|ECE|CWR",
+          "count": 4
+        },
+        {
+          "value": 211,
+          "label": "FIN|SYN|ACK|ECE|CWR",
+          "count": 4
+        },
+        {
+          "value": 215,
+          "label": "FIN|SYN|RST|ACK|ECE|CWR",
+          "count": 1
+        },
+        {
+          "value": 218,
+          "label": "SYN|PSH|ACK|ECE|CWR",
+          "count": 21
+        },
+        {
+          "value": 219,
+          "label": "FIN|SYN|PSH|ACK|ECE|CWR",
+          "count": 197
+        },
+        {
+          "value": 222,
+          "label": "SYN|RST|PSH|ACK|ECE|CWR",
+          "count": 4
+        },
+        {
+          "value": 223,
+          "label": "FIN|SYN|RST|PSH|ACK|ECE|CWR",
+          "count": 27
+        }
+      ]
+    },
+    "SERVER_TCP_FLAGS": {
+      "kind": "code",
+      "n_values": 31,
+      "values": [
+        {
+          "value": 0,
+          "label": "Không có cờ",
+          "count": 98320
+        },
+        {
+          "value": 2,
+          "label": "SYN",
+          "count": 220
+        },
+        {
+          "value": 4,
+          "label": "RST",
+          "count": 1300
+        },
+        {
+          "value": 6,
+          "label": "SYN|RST",
+          "count": 14
+        },
+        {
+          "value": 16,
+          "label": "ACK",
+          "count": 7071
+        },
+        {
+          "value": 17,
+          "label": "FIN|ACK",
+          "count": 6678
+        },
+        {
+          "value": 18,
+          "label": "SYN|ACK",
+          "count": 38366
+        },
+        {
+          "value": 19,
+          "label": "FIN|SYN|ACK",
+          "count": 24302
+        },
+        {
+          "value": 20,
+          "label": "RST|ACK",
+          "count": 5358
+        },
+        {
+          "value": 21,
+          "label": "FIN|RST|ACK",
+          "count": 53
+        },
+        {
+          "value": 22,
+          "label": "SYN|RST|ACK",
+          "count": 707
+        },
+        {
+          "value": 23,
+          "label": "FIN|SYN|RST|ACK",
+          "count": 230
+        },
+        {
+          "value": 24,
+          "label": "PSH|ACK",
+          "count": 9523
+        },
+        {
+          "value": 25,
+          "label": "FIN|PSH|ACK",
+          "count": 21860
+        },
+        {
+          "value": 26,
+          "label": "SYN|PSH|ACK",
+          "count": 49467
+        },
+        {
+          "value": 27,
+          "label": "FIN|SYN|PSH|ACK",
+          "count": 354005
+        },
+        {
+          "value": 28,
+          "label": "RST|PSH|ACK",
+          "count": 1735
+        },
+        {
+          "value": 29,
+          "label": "FIN|RST|PSH|ACK",
+          "count": 169
+        },
+        {
+          "value": 30,
+          "label": "SYN|RST|PSH|ACK",
+          "count": 827
+        },
+        {
+          "value": 31,
+          "label": "FIN|SYN|RST|PSH|ACK",
+          "count": 2473
+        },
+        {
+          "value": 41,
+          "label": "FIN|PSH|URG",
+          "count": 3
+        },
+        {
+          "value": 82,
+          "label": "SYN|ACK|ECE",
+          "count": 3
+        },
+        {
+          "value": 83,
+          "label": "FIN|SYN|ACK|ECE",
+          "count": 2
+        },
+        {
+          "value": 90,
+          "label": "SYN|PSH|ACK|ECE",
+          "count": 9
+        },
+        {
+          "value": 91,
+          "label": "FIN|SYN|PSH|ACK|ECE",
+          "count": 97
+        },
+        {
+          "value": 94,
+          "label": "SYN|RST|PSH|ACK|ECE",
+          "count": 13
+        },
+        {
+          "value": 95,
+          "label": "FIN|SYN|RST|PSH|ACK|ECE",
+          "count": 11
+        },
+        {
+          "value": 152,
+          "label": "PSH|ACK|CWR",
+          "count": 32
+        },
+        {
+          "value": 218,
+          "label": "SYN|PSH|ACK|ECE|CWR",
+          "count": 1
+        },
+        {
+          "value": 219,
+          "label": "FIN|SYN|PSH|ACK|ECE|CWR",
+          "count": 5
+        },
+        {
+          "value": 223,
+          "label": "FIN|SYN|RST|PSH|ACK|ECE|CWR",
+          "count": 3
+        }
+      ]
+    },
+    "FLOW_DURATION_MILLISECONDS": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 125.0,
+      "p99": 1063.0,
+      "max": 119299.0
+    },
+    "DURATION_IN": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 78.0,
+      "p99": 1063.0,
+      "max": 119299.0
+    },
+    "DURATION_OUT": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 23.0,
+      "p99": 959.0,
+      "max": 117261.0
+    },
+    "MIN_TTL": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 64.0,
+      "p99": 128.0,
+      "max": 255.0
+    },
+    "MAX_TTL": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 64.0,
+      "p99": 128.0,
+      "max": 255.0
+    },
+    "LONGEST_FLOW_PKT": {
+      "kind": "numerical",
+      "min": 28.0,
+      "p1": 40.0,
+      "p50": 1406.0,
+      "p99": 1500.0,
+      "max": 65212.0
+    },
+    "SHORTEST_FLOW_PKT": {
+      "kind": "numerical",
+      "min": 28.0,
+      "p1": 40.0,
+      "p50": 52.0,
+      "p99": 94.0,
+      "max": 3990.0
+    },
+    "RETRANSMITTED_IN_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 4277.0,
+      "max": 8205181.0
+    },
+    "RETRANSMITTED_IN_PKTS": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 10.0,
+      "max": 13796.0
+    },
+    "RETRANSMITTED_OUT_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 7074.0,
+      "max": 6495580.0
+    },
+    "RETRANSMITTED_OUT_PKTS": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 18.0,
+      "max": 4532.0
+    },
+    "SRC_TO_DST_AVG_THROUGHPUT": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 672000.0,
+      "p99": 54128000.0,
+      "max": 46802128000.0
+    },
+    "DST_TO_SRC_AVG_THROUGHPUT": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 848000.0,
+      "p99": 102520000.0,
+      "max": 79553648000.0
+    },
+    "NUM_PKTS_UP_TO_128_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 1.0,
+      "p50": 10.0,
+      "p99": 93.0,
+      "max": 475657.0
+    },
+    "NUM_PKTS_128_TO_256_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 12.0,
+      "max": 52873.0
+    },
+    "NUM_PKTS_256_TO_512_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 1.0,
+      "p99": 21.0,
+      "max": 47458.0
+    },
+    "NUM_PKTS_512_TO_1024_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 3.0,
+      "max": 25527.0
+    },
+    "NUM_PKTS_1024_TO_1514_BYTES": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 1.0,
+      "p99": 10.0,
+      "max": 200984.0
+    },
+    "TCP_WIN_MAX_IN": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 29200.0,
+      "p99": 64240.0,
+      "max": 65535.0
+    },
+    "TCP_WIN_MAX_OUT": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 28960.0,
+      "p99": 65535.0,
+      "max": 65535.0
+    },
+    "ICMP_TYPE": {
+      "kind": "code",
+      "n_values": 21,
+      "values": [
+        {
+          "value": 0,
+          "label": "Không có / echo reply",
+          "count": 613808
+        },
+        {
+          "value": 260,
+          "label": "loại 1, mã 4",
+          "count": 2
+        },
+        {
+          "value": 768,
+          "label": "loại 3, mã 0",
+          "count": 21
+        },
+        {
+          "value": 769,
+          "label": "loại 3, mã 1",
+          "count": 27
+        },
+        {
+          "value": 770,
+          "label": "loại 3, mã 2",
+          "count": 4
+        },
+        {
+          "value": 771,
+          "label": "loại 3, mã 3",
+          "count": 890
+        },
+        {
+          "value": 778,
+          "label": "loại 3, mã 10",
+          "count": 2
+        },
+        {
+          "value": 1281,
+          "label": "loại 5, mã 1",
+          "count": 9
+        },
+        {
+          "value": 2048,
+          "label": "loại 8, mã 0",
+          "count": 3705
+        },
+        {
+          "value": 2816,
+          "label": "loại 11, mã 0",
+          "count": 74
+        },
+        {
+          "value": 3328,
+          "label": "loại 13, mã 0",
+          "count": 3560
+        },
+        {
+          "value": 3584,
+          "label": "loại 14, mã 0",
+          "count": 1
+        },
+        {
+          "value": 4352,
+          "label": "loại 17, mã 0",
+          "count": 30
+        },
+        {
+          "value": 9472,
+          "label": "loại 37, mã 0",
+          "count": 1
+        },
+        {
+          "value": 32768,
+          "label": "loại 128, mã 0",
+          "count": 4
+        },
+        {
+          "value": 33024,
+          "label": "loại 129, mã 0",
+          "count": 2
+        },
+        {
+          "value": 34048,
+          "label": "loại 133, mã 0",
+          "count": 13
+        },
+        {
+          "value": 34304,
+          "label": "loại 134, mã 0",
+          "count": 24
+        },
+        {
+          "value": 34560,
+          "label": "loại 135, mã 0",
+          "count": 430
+        },
+        {
+          "value": 34816,
+          "label": "loại 136, mã 0",
+          "count": 110
+        },
+        {
+          "value": 36608,
+          "label": "loại 143, mã 0",
+          "count": 140
+        }
+      ]
+    },
+    "DNS_QUERY_TYPE": {
+      "kind": "code",
+      "n_values": 12,
+      "values": [
+        {
+          "value": 0,
+          "label": "Không phải DNS",
+          "count": 556973
+        },
+        {
+          "value": 1,
+          "label": "A",
+          "count": 50706
+        },
+        {
+          "value": 2,
+          "label": "NS",
+          "count": 71
+        },
+        {
+          "value": 6,
+          "label": "SOA",
+          "count": 5
+        },
+        {
+          "value": 12,
+          "label": "PTR",
+          "count": 5993
+        },
+        {
+          "value": 16,
+          "label": "TXT",
+          "count": 75
+        },
+        {
+          "value": 28,
+          "label": "AAAA",
+          "count": 7931
+        },
+        {
+          "value": 33,
+          "label": "SRV",
+          "count": 49
+        },
+        {
+          "value": 43,
+          "label": "DS",
+          "count": 864
+        },
+        {
+          "value": 48,
+          "label": "DNSKEY",
+          "count": 159
+        },
+        {
+          "value": 252,
+          "label": "AXFR",
+          "count": 7
+        },
+        {
+          "value": 255,
+          "label": "ANY",
+          "count": 24
+        }
+      ]
+    },
+    "DNS_TTL_ANSWER": {
+      "kind": "numerical",
+      "min": 0.0,
+      "p1": 0.0,
+      "p50": 0.0,
+      "p99": 86400.0,
+      "max": 3600000.0
+    },
+    "FTP_COMMAND_RET_CODE": {
+      "kind": "code",
+      "n_values": 17,
+      "values": [
+        {
+          "value": 0,
+          "label": "Không phải FTP",
+          "count": 621475
+        },
+        {
+          "value": 150,
+          "label": null,
+          "count": 29
+        },
+        {
+          "value": 200,
+          "label": null,
+          "count": 1
+        },
+        {
+          "value": 213,
+          "label": null,
+          "count": 6
+        },
+        {
+          "value": 215,
+          "label": null,
+          "count": 5
+        },
+        {
+          "value": 220,
+          "label": null,
+          "count": 34
+        },
+        {
+          "value": 221,
+          "label": null,
+          "count": 78
+        },
+        {
+          "value": 227,
+          "label": null,
+          "count": 75
+        },
+        {
+          "value": 229,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 230,
+          "label": null,
+          "count": 18
+        },
+        {
+          "value": 250,
+          "label": null,
+          "count": 18
+        },
+        {
+          "value": 257,
+          "label": null,
+          "count": 2
+        },
+        {
+          "value": 331,
+          "label": null,
+          "count": 365
+        },
+        {
+          "value": 500,
+          "label": null,
+          "count": 5
+        },
+        {
+          "value": 530,
+          "label": null,
+          "count": 612
+        },
+        {
+          "value": 550,
+          "label": null,
+          "count": 129
+        },
+        {
+          "value": 553,
+          "label": null,
+          "count": 3
+        }
+      ]
+    }
+  }
+}

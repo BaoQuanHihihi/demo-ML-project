@@ -1,0 +1,3 @@
+# Dùng chung cấu hình ruff của backend (script chạy trong môi trường uv của backend)
+extend = "../backend/pyproject.toml"
+src = [".", "../backend"]
