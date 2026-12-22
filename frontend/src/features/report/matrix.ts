@@ -13,3 +13,11 @@ export function normalizeRows(counts: CountMatrix): number[][] {
 export function matrixTotal(counts: CountMatrix): number {
   return counts.reduce((sum, row) => sum + row.reduce((inner, value) => inner + value, 0), 0)
 }
+
+/** Phần trăm màu trộn tối đa của một ô: đủ nhạt để chữ tối trên ô vẫn đạt 4,5:1. */
+export const MAX_SHADE_PERCENT = 55
+
+/** Độ đậm của ô theo tỉ lệ trong hàng (0..1), tuyến tính. */
+export function cellShade(share: number): number {
+  return Math.min(Math.max(share, 0), 1) * MAX_SHADE_PERCENT
+}

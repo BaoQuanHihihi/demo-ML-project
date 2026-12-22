@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatNumber, formatPercent } from '@/features/predict/format'
-import { normalizeRows, type CountMatrix } from './matrix'
+import { cellShade, normalizeRows, type CountMatrix } from './matrix'
 
 type CellMode = 'absolute' | 'normalized'
 
@@ -14,12 +14,10 @@ interface ConfusionMatrixProps {
   readonly unit: string
 }
 
-const MAX_SHADE = 0.85
-
 function cellStyle(share: number, onDiagonal: boolean) {
-  // Đường chéo màu xanh (đúng), ngoài đường chéo màu đỏ (nhầm); độ đậm = tỉ lệ trong hàng.
-  const rgb = onDiagonal ? '37, 99, 235' : '220, 38, 38'
-  return { backgroundColor: `rgba(${rgb}, ${Math.min(share, 1) * MAX_SHADE})` }
+  // Đường chéo màu nhấn (đúng), ngoài đường chéo màu danger (nhầm); độ đậm = tỉ lệ trong hàng.
+  const color = onDiagonal ? 'var(--primary)' : 'var(--danger)'
+  return { backgroundColor: `color-mix(in oklab, ${color} ${cellShade(share)}%, transparent)` }
 }
 
 function cellText(mode: CellMode, count: number, share: number): string {
@@ -36,19 +34,19 @@ export function ConfusionMatrix({ labels, counts, unit }: ConfusionMatrixProps) 
     <div className="flex flex-col gap-3">
       <Tabs value={mode} onValueChange={(value) => setMode(value as CellMode)}>
         <TabsList aria-label="Kiểu hiển thị ô">
-          <TabsTrigger value="absolute">Số tuyệt đối</TabsTrigger>
-          <TabsTrigger value="normalized">Chuẩn hóa theo hàng</TabsTrigger>
+          <TabsTrigger value="absolute" className="px-3">Số tuyệt đối</TabsTrigger>
+          <TabsTrigger value="normalized" className="px-3">Chuẩn hóa theo hàng</TabsTrigger>
         </TabsList>
       </Tabs>
-      <div className="overflow-x-auto">
-        <table aria-label={`Confusion matrix (${unit})`} className="w-full border-collapse text-sm tabular-nums">
+      <div className="-mx-(--card-spacing) overflow-x-auto">
+        <table aria-label={`Confusion matrix (${unit})`} className="w-full border-collapse text-sm tabular-nums [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4">
           <thead>
-            <tr>
-              <th scope="col" className="p-1 text-left font-normal text-muted-foreground">
+            <tr className="border-y bg-muted text-muted-foreground">
+              <th scope="col" className="px-1 py-2 text-left font-medium">
                 Thật ↓ / Dự đoán →
               </th>
               {labels.map((label) => (
-                <th key={label} scope="col" className="p-1 text-center font-medium">
+                <th key={label} scope="col" className="px-1 py-2 text-center font-medium">
                   {label}
                 </th>
               ))}
@@ -64,7 +62,7 @@ export function ConfusionMatrix({ labels, counts, unit }: ConfusionMatrixProps) 
                   <td
                     key={labels[j]}
                     title={`Thật: ${labels[i]}, Dự đoán: ${labels[j]}, n = ${formatNumber(count)} ${unit}`}
-                    className="border border-background p-1 text-center"
+                    className="border border-card p-1 text-center"
                     style={cellStyle(shares[i][j], i === j)}
                   >
                     {cellText(mode, count, shares[i][j])}
@@ -75,6 +73,9 @@ export function ConfusionMatrix({ labels, counts, unit }: ConfusionMatrixProps) 
           </tbody>
         </table>
       </div>
+      <p className="text-sm text-muted-foreground">
+        Ô xanh trên đường chéo là đoán đúng, ô đỏ là nhầm; màu càng đậm thì tỉ lệ trong hàng càng cao.
+      </p>
     </div>
   )
 }

@@ -10,40 +10,39 @@ import { ApiError } from '@/lib/api'
 function BatchSkeleton() {
   return (
     <div role="status" aria-label="Đang phân loại" className="flex flex-col gap-4">
+      <Skeleton className="h-40 w-full" />
       <Skeleton className="h-32 w-full" />
-      <Skeleton className="h-48 w-full" />
       <Skeleton className="h-72 w-full" />
     </div>
   )
 }
 
+/** Thiếu cột: tên cột chỉ hiện một lần, dạng danh sách, nên câu mô tả chỉ nêu số lượng. */
 function BatchError({ error, onRetry }: { readonly error: unknown; readonly onRetry: () => void }) {
   const details = error instanceof ApiError ? error.details : null
   const missing = missingColumns(details)
   const lines = describeDetails(details, { skipMissingColumns: true })
+  const description =
+    missing.length > 0 ? `File thiếu ${missing.length} cột bắt buộc, chưa phân loại dòng nào.` : undefined
   return (
-    <div className="flex flex-col gap-3">
-      <ErrorAlert error={error} onRetry={onRetry} />
+    <ErrorAlert error={error} onRetry={onRetry} description={description}>
       {missing.length > 0 && (
-        <div className="flex flex-col gap-1">
-          <h3 className="text-base font-medium">Cột bị thiếu ({missing.length})</h3>
-          <ul aria-label="Cột bị thiếu" className="flex flex-wrap gap-2">
-            {missing.map((name) => (
-              <li key={name} className="rounded-md border bg-muted px-2 py-0.5 font-mono text-sm">
-                {name}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <ul aria-label="Cột bị thiếu" className="mt-2 flex flex-wrap gap-2">
+          {missing.map((name) => (
+            <li key={name} className="rounded-md border bg-muted px-2 py-0.5 font-mono text-sm text-foreground">
+              {name}
+            </li>
+          ))}
+        </ul>
       )}
       {lines.length > 0 && (
-        <ul aria-label="Chi tiết lỗi" className="list-disc pl-6 text-base">
+        <ul aria-label="Chi tiết lỗi" className="mt-2 list-disc pl-6">
           {lines.map((line) => (
             <li key={line}>{line}</li>
           ))}
         </ul>
       )}
-    </div>
+    </ErrorAlert>
   )
 }
 
@@ -59,7 +58,7 @@ export function BatchPage() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto pr-1 *:shrink-0">
+    <div className="flex flex-col gap-4">
       <FileDrop file={file} disabled={run.isPending} onFileChange={(chosen) => chosen && start(chosen)} />
       {run.isPending && <BatchSkeleton />}
       {run.isError && <BatchError error={run.error} onRetry={() => file && start(file)} />}

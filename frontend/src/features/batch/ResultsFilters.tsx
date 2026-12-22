@@ -29,7 +29,7 @@ export function ResultsFilters({ rows, hasLabels, filters, onChange }: ResultsFi
             onChange({ ...filters, predClass: value === ANY_CLASS ? null : (value as ClassName) })
           }
         >
-          <SelectTrigger id="pred-class-filter" className="w-44 text-base">
+          <SelectTrigger id="pred-class-filter" className="w-44 bg-card text-base data-[size=default]:h-9">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>

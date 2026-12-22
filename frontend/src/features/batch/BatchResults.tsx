@@ -1,4 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SectionCard } from '@/components/SectionCard'
 import { ConfusionMatrix } from '@/features/report/ConfusionMatrix'
 import { BatchMetricCards } from './BatchMetricCards'
 import { BatchSummary } from './BatchSummary'
@@ -15,14 +15,9 @@ export function BatchResults({ result, fileName }: { readonly result: BatchRespo
       {metrics && <BatchMetricCards metrics={metrics} />}
       <ClassDistribution distribution={result.class_distribution} />
       {metrics && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">Confusion matrix (đếm dòng)</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ConfusionMatrix labels={metrics.confusion_matrix.labels} counts={metrics.confusion_matrix.counts} unit="dòng" />
-          </CardContent>
-        </Card>
+        <SectionCard title="Confusion matrix (đếm dòng)">
+          <ConfusionMatrix labels={metrics.confusion_matrix.labels} counts={metrics.confusion_matrix.counts} unit="dòng" />
+        </SectionCard>
       )}
       <ResultsTable rows={result.rows} hasLabels={metrics !== null} fileName={fileName} />
     </>

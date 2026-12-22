@@ -1,5 +1,6 @@
 import { ClassBadge } from '@/components/ClassBadge'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { DataTable } from '@/components/DataTable'
+import { SectionCard } from '@/components/SectionCard'
 import { formatNumber } from '@/features/predict/format'
 import { cn } from '@/lib/utils'
 import { formatScore } from './score'
@@ -12,7 +13,7 @@ const RAREST_CLASS = 'Backdoor'
 function ScoreCell({ score, flagWeak = false }: { readonly score: MeanStd; readonly flagWeak?: boolean }) {
   const weak = flagWeak && score.mean < WEAK_F1
   return (
-    <td className={cn('py-2 text-right', weak && 'bg-amber-100 text-amber-900')}>
+    <td className={cn('py-2 text-right', weak && 'bg-warning-surface text-warning')}>
       <span className={cn(weak && 'font-semibold')}>{formatScore(score.mean)}</span>{' '}
       <span className={cn('text-sm', !weak && 'text-muted-foreground')}>± {formatScore(score.std)}</span>
       {weak && <span className="sr-only"> (dưới {WEAK_F1})</span>}
@@ -22,7 +23,7 @@ function ScoreCell({ score, flagWeak = false }: { readonly score: MeanStd; reado
 
 function Row({ item }: { readonly item: PerClassMetrics }) {
   return (
-    <tr className="border-b last:border-0">
+    <tr>
       <th scope="row" className="py-2 text-left font-medium"><ClassBadge name={item.class_name} /></th>
       <td className="py-2 text-right">{formatNumber(item.n_rows)}</td>
       <ScoreCell score={item.f1_full} flagWeak />
@@ -38,33 +39,27 @@ export function PerClassTable({ report }: { readonly report: ReportResponse }) {
   const full = `${report.headline.n_features}`
   const top = `top-${report.comparison.top_features.length}`
   const rarest = report.per_class.find((item) => item.class_name === RAREST_CLASS)
+  const weakNote = `Trung bình ± độ lệch chuẩn qua ${report.headline.n_seeds} seed. Ô tô vàng: F1 < ${WEAK_F1}.`
+  const rareNote = rarest
+    ? ` ${rarest.class_name} chỉ có ${formatNumber(rarest.n_rows)} dòng trong tập test nên điểm của lớp này dao động mạnh.`
+    : ''
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">{TITLE} (LightGBM)</CardTitle>
-      </CardHeader>
-      <CardContent className="flex flex-col gap-3">
-        <table aria-label={TITLE} className="w-full text-base tabular-nums">
-          <thead>
-            <tr className="border-b text-muted-foreground">
-              <th scope="col" className="py-2 text-left font-medium">Lớp</th>
-              <th scope="col" className="py-2 text-right font-medium">Số dòng test</th>
-              <th scope="col" className="py-2 text-right font-medium">F1 ({full})</th>
-              <th scope="col" className="py-2 text-right font-medium">F1 ({top})</th>
-              <th scope="col" className="py-2 text-right font-medium">Recall ({full})</th>
-              <th scope="col" className="py-2 text-right font-medium">Recall ({top})</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.per_class.map((item) => <Row key={item.class_id} item={item} />)}
-          </tbody>
-        </table>
-        <p className="text-sm text-muted-foreground">
-          Trung bình ± độ lệch chuẩn qua {report.headline.n_seeds} seed. Ô tô vàng: F1 &lt; {WEAK_F1}.
-          {rarest &&
-            ` ${rarest.class_name} chỉ có ${formatNumber(rarest.n_rows)} dòng trong tập test nên điểm của lớp này dao động mạnh.`}
-        </p>
-      </CardContent>
-    </Card>
+    <SectionCard title={`${TITLE} (LightGBM)`} note={weakNote + rareNote}>
+      <DataTable
+        label={TITLE}
+        head={
+          <>
+            <th scope="col">Lớp</th>
+            <th scope="col" className="text-right">Số dòng test</th>
+            <th scope="col" className="text-right">F1 ({full})</th>
+            <th scope="col" className="text-right">F1 ({top})</th>
+            <th scope="col" className="text-right">Recall ({full})</th>
+            <th scope="col" className="text-right">Recall ({top})</th>
+          </>
+        }
+      >
+        {report.per_class.map((item) => <Row key={item.class_id} item={item} />)}
+      </DataTable>
+    </SectionCard>
   )
 }

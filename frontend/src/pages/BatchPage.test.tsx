@@ -159,7 +159,7 @@ test('chosen file is uploaded as multipart and classified without any extra butt
   expect(body.has('format')).toBe(false)
 })
 
-test('missing columns (422) are listed by name, with a retry button', async () => {
+test('missing columns (422) are named exactly once, with a retry button', async () => {
   mockFetch(
     {
       error: {
@@ -177,7 +177,8 @@ test('missing columns (422) are listed by name, with a retry button', async () =
 
   await uploadCsv()
 
-  expect(await screen.findByText('File thiếu 2 cột: IN_BYTES, OUT_BYTES')).toBeInTheDocument()
+  expect(await screen.findByText('File thiếu 2 cột bắt buộc, chưa phân loại dòng nào.')).toBeInTheDocument()
+  expect(screen.getByRole('alert').textContent?.match(/IN_BYTES/g)).toHaveLength(1)
   const missing = screen.getByRole('list', { name: 'Cột bị thiếu' })
   expect(within(missing).getAllByRole('listitem').map((item) => item.textContent)).toEqual(['IN_BYTES', 'OUT_BYTES'])
   expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument()
@@ -200,4 +201,18 @@ test('row-level 422 reasons still show as numbered lines', async () => {
 
   expect(await screen.findByText('Dòng 3: L7_PROTO phải ≤ 65535')).toBeInTheDocument()
   expect(screen.queryByRole('list', { name: 'Cột bị thiếu' })).not.toBeInTheDocument()
+})
+
+test('the drop zone collapses once a file is chosen and still accepts another one', async () => {
+  const fetchSpy = mockFetch(makeResponse())
+  renderPage()
+  expect(screen.queryByText(/Kéo-thả file CSV khác/)).not.toBeInTheDocument()
+
+  await uploadCsv()
+  await screen.findByText('Tóm tắt')
+  expect(screen.getByText(/Kéo-thả file CSV khác/)).toBeInTheDocument()
+
+  await uploadCsv('second.csv')
+  expect(await screen.findByText('second.csv')).toBeInTheDocument()
+  expect(fetchSpy).toHaveBeenCalledTimes(2)
 })

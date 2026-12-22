@@ -1,5 +1,5 @@
 import { ErrorAlert } from '@/components/ErrorAlert'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { SectionCard } from '@/components/SectionCard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CompareTable } from '@/features/report/CompareTable'
 import { ConfusionMatrix } from '@/features/report/ConfusionMatrix'
@@ -15,7 +15,7 @@ import type { ReportResponse } from '@/features/report/types'
 function ReportSkeleton() {
   return (
     <div aria-label="Đang tải kết quả" className="flex flex-col gap-4">
-      <Skeleton className="h-32 w-full" />
+      <Skeleton className="h-36 w-full" />
       <Skeleton className="h-64 w-full" />
       <Skeleton className="h-80 w-full" />
     </div>
@@ -25,14 +25,9 @@ function ReportSkeleton() {
 function ConfusionSection({ report }: { readonly report: ReportResponse }) {
   const { labels, counts } = report.confusion_matrix
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-lg">Confusion matrix của model đang chạy (tập test, seed {report.meta.deployed_seed})</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <ConfusionMatrix labels={labels} counts={counts} unit="dòng" />
-      </CardContent>
-    </Card>
+    <SectionCard title={`Confusion matrix của model đang chạy (tập test, seed ${report.meta.deployed_seed})`}>
+      <ConfusionMatrix labels={labels} counts={counts} unit="dòng" />
+    </SectionCard>
   )
 }
 
@@ -44,7 +39,7 @@ export function ReportPage() {
   const { meta } = report
   const nUniqueRows = meta.n_train_rows + meta.n_val_rows + meta.n_test_rows
   return (
-    <div className="relative flex h-full min-h-0 flex-col gap-4 overflow-y-auto pr-1 *:shrink-0">
+    <div className="flex flex-col gap-4">
       <MetricCards report={report} />
       <CompareTable report={report} />
       <PerClassTable report={report} />

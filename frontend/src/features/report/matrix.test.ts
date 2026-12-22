@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { matrixTotal, normalizeRows } from './matrix'
+import { cellShade, MAX_SHADE_PERCENT, matrixTotal, normalizeRows } from './matrix'
 
 describe('normalizeRows', () => {
   test('divides each cell by its row sum so every non-empty row sums to 1', () => {
@@ -35,4 +35,11 @@ describe('matrixTotal', () => {
   test('sums all cells', () => {
     expect(matrixTotal([[1, 2], [3, 4]])).toBe(10)
   })
+})
+
+test('cell shade grows with the share but stays light enough for dark text', () => {
+  expect(cellShade(0)).toBe(0)
+  expect(cellShade(0.5)).toBeCloseTo(MAX_SHADE_PERCENT / 2)
+  expect(cellShade(1)).toBe(MAX_SHADE_PERCENT)
+  expect(cellShade(1.5)).toBe(MAX_SHADE_PERCENT)
 })

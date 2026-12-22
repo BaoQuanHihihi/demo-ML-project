@@ -38,12 +38,12 @@ describe('ReportPage', () => {
     expect(within(cards).getByText('33')).toBeInTheDocument()
   })
 
-  test('the scroll area contains its absolutely positioned sr-only text, so the app shell never scrolls away', async () => {
-    renderPage()
+  test('has no scroll area of its own, so card borders are not clipped', async () => {
+    const { container } = renderPage()
 
-    const cards = await screen.findByRole('region', { name: 'Chỉ số mô hình' })
-    // jsdom không tính bố cục: kiểm tra điều kiện CSS (vùng cuộn phải là containing block của `sr-only`).
-    expect(cards.parentElement).toHaveClass('relative', 'overflow-y-auto')
+    await screen.findByRole('region', { name: 'Chỉ số mô hình' })
+    // Khung cuộn là `main` của AppShell (xem AppShell.test.tsx); viền thẻ (ring) nằm trong padding của nó.
+    expect(container.querySelector('.overflow-y-auto')).toBeNull()
   })
 
   test('compares every model at 33 features and top-8, with the difference', async () => {
@@ -76,9 +76,9 @@ describe('ReportPage', () => {
     const backdoor = rowTexts(table).find(([name]) => name === 'Backdoor')
     expect(rowTexts(table)[0]).toEqual(['Lớp', 'Số dòng test', 'F1 (33)', 'F1 (top-8)', 'Recall (33)', 'Recall (top-8)'])
     expect(backdoor?.map((text) => text?.split(' ')[0])).toEqual(['Backdoor', '24', '0.6511', '0.5491', '0.5750', '0.4417'])
-    expect(within(table).getByText('0.6511').closest('td')).toHaveClass('bg-amber-100')
-    expect(within(table).getByText('0.5750').closest('td')).not.toHaveClass('bg-amber-100')
-    expect(within(table).getAllByText('0.9500')[0].closest('td')).not.toHaveClass('bg-amber-100')
+    expect(within(table).getByText('0.6511').closest('td')).toHaveClass('bg-warning-surface')
+    expect(within(table).getByText('0.5750').closest('td')).not.toHaveClass('bg-warning-surface')
+    expect(within(table).getAllByText('0.9500')[0].closest('td')).not.toHaveClass('bg-warning-surface')
     expect(screen.getByText(/Backdoor chỉ có 24 dòng trong tập test/)).toBeInTheDocument()
   })
 
