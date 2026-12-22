@@ -1,8 +1,12 @@
+import { Check, X } from 'lucide-react'
 import { memo, useState, type FocusEvent } from 'react'
 import { ClassBadge } from '@/components/ClassBadge'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { formatPercent } from '@/features/predict/format'
+import { cn } from '@/lib/utils'
 import type { LiveFlow } from './types'
+
+const COLUMNS = 'grid grid-cols-[3.75rem_minmax(0,1fr)_3.5rem_7.125rem] items-center gap-1.5 px-3.5'
 
 const TIME = new Intl.DateTimeFormat('en-GB', { timeStyle: 'medium' })
 
@@ -18,13 +22,17 @@ const AlertRow = memo(function AlertRow({ alert, onSelect }: AlertRowProps) {
       <button
         type="button"
         onClick={() => onSelect(alert)}
-        className="grid w-full grid-cols-[5rem_1fr_3.5rem_7.5rem] items-center gap-2 rounded-md px-2 py-1 text-left text-base hover:bg-muted"
+        className={cn(
+          COLUMNS,
+          'w-full py-1.5 text-left text-base outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+        )}
       >
         <span className="text-sm text-muted-foreground tabular-nums">{TIME.format(new Date(alert.ts))}</span>
         <ClassBadge name={alert.pred_class} />
         <span className="text-right tabular-nums">{formatPercent(alert.confidence)}</span>
-        <span className={correct ? 'text-green-700' : 'text-red-700'}>
-          {correct ? '✓ Đúng' : `✗ ${alert.true_class}`}
+        <span className={cn('flex items-center gap-1.5', correct ? 'text-success' : 'font-medium text-danger')}>
+          {correct ? <Check aria-hidden className="size-4 shrink-0" /> : <X aria-hidden className="size-4 shrink-0" />}
+          {correct ? 'Đúng' : alert.true_class}
         </span>
       </button>
     </li>
@@ -77,28 +85,32 @@ interface AlertListProps {
 export function AlertList({ alerts, onSelect }: AlertListProps) {
   const { shown, isHeld, handlers } = useHeldWhileActive(alerts)
   return (
-    <Card>
-      <CardHeader>
+    <Card className="min-h-0 gap-0 py-0">
+      <CardHeader className="border-b px-3.5 py-3 [.border-b]:pb-3">
         <CardTitle className="text-lg">Cảnh báo mới nhất</CardTitle>
         <p className="text-sm text-muted-foreground">
-          {isHeld ? 'Đang giữ danh sách để bạn bấm' : '✓ / ✗ so với nhãn thật · bấm để xem chi tiết'}
+          {isHeld ? 'Đang giữ danh sách để bạn bấm' : 'Bấm một dòng để xem vì sao'}
         </p>
       </CardHeader>
-      <CardContent>
-        {shown.length === 0 ? (
-          <p className="h-36 text-base text-muted-foreground">Chưa có cảnh báo.</p>
-        ) : (
-          <ul
-            aria-label="Cảnh báo mới nhất"
-            className="h-36 overflow-y-auto"
-            {...handlers}
-          >
+      {shown.length === 0 ? (
+        <CardContent className="grid flex-1 place-items-center text-center text-base text-muted-foreground">
+          Chưa có cảnh báo.
+        </CardContent>
+      ) : (
+        <>
+          <div aria-hidden className={cn(COLUMNS, 'border-b bg-muted py-1.5 text-sm text-muted-foreground')}>
+            <span>Giờ</span>
+            <span>Dự đoán</span>
+            <span className="text-right">Tin cậy</span>
+            <span>Nhãn thật</span>
+          </div>
+          <ul aria-label="Cảnh báo mới nhất" className="min-h-0 flex-1 divide-y overflow-y-auto" {...handlers}>
             {shown.map((alert) => (
               <AlertRow key={alert.id} alert={alert} onSelect={onSelect} />
             ))}
           </ul>
-        )}
-      </CardContent>
+        </>
+      )}
     </Card>
   )
 }

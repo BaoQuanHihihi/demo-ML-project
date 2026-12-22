@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { ErrorAlert } from '@/components/ErrorAlert'
+import { Card } from '@/components/ui/card'
 import { AlertDialog } from '@/features/live/AlertDialog'
 import { AlertList } from '@/features/live/AlertList'
 import { ClassCounters } from '@/features/live/ClassCounters'
@@ -19,15 +20,18 @@ export function LivePage() {
   const { totals, timeline, alerts } = stream.data
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto pr-1 *:shrink-0">
+    <div className="flex h-full min-h-0 flex-col gap-4">
       <LiveControls stream={stream} />
       {stream.status === 'error' && <ErrorAlert error={STREAM_ERROR} onRetry={stream.start} />}
-      <LiveStats totals={totals} status={stream.status} rate={stream.rate} />
-      <div className="grid grid-cols-[minmax(0,1fr)_28rem] gap-3">
-        <Timeline columns={timeline} />
+      {/* Một hàng cao vừa phần còn lại; danh sách cảnh báo tự cuộn bên trong. */}
+      <div className="grid min-h-[31rem] flex-1 grid-cols-[minmax(0,1fr)_25rem] grid-rows-[minmax(0,1fr)] gap-4">
+        <Card className="min-h-0 gap-0 py-0">
+          <LiveStats totals={totals} status={stream.status} rate={stream.rate} />
+          <Timeline columns={timeline} status={stream.status} />
+          <ClassCounters byClass={totals.byClass} total={totals.total} />
+        </Card>
         <AlertList alerts={alerts} onSelect={setSelected} />
       </div>
-      <ClassCounters byClass={totals.byClass} />
       <AlertDialog alert={selected} onClose={() => setSelected(null)} />
     </div>
   )

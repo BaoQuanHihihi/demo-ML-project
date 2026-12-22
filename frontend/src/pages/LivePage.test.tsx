@@ -223,3 +223,26 @@ test('a pasted seed is cleaned before it is cut to length', async () => {
 
   expect(seed).toHaveValue('123456789')
 })
+
+test('before streaming, the timeline says how to start; once flows arrive the hint is gone', async () => {
+  renderWith(<LivePage />)
+  expect(screen.getByText(/Chưa có luồng nào/)).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Bắt đầu' }))
+  expect(screen.queryByText(/Chưa có luồng nào/)).not.toBeInTheDocument()
+  expect(screen.getByText('Đang kết nối…')).toBeInTheDocument()
+
+  act(() => FakeEventSource.last.open())
+  await receive(1, 'DoS', '1')
+  expect(screen.queryByText('Đang kết nối…')).not.toBeInTheDocument()
+})
+
+test('each class shows its share of the flows so far next to its count', async () => {
+  await startAndReceive()
+
+  const rows = within(screen.getByRole('list', { name: 'Số luồng theo lớp dự đoán' })).getAllByRole('listitem')
+  const row = (name: string) => rows.find((item) => within(item).queryByText(name))!
+
+  expect(row('DDoS')).toHaveTextContent('33.3%')
+  expect(row('MITM')).toHaveTextContent('0.0%')
+})

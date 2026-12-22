@@ -20,7 +20,7 @@ function ModelStatus() {
       <span className="flex items-center gap-2 text-base font-medium">
         <span
           aria-hidden
-          className={cn('size-3 rounded-full', ready ? 'bg-green-600' : 'bg-red-600')}
+          className={cn('size-3 rounded-full', ready ? 'bg-success' : 'bg-danger')}
         />
         {ready ? MODEL_LABEL : 'Chưa nạp model'}
       </span>
@@ -40,7 +40,7 @@ export function Header() {
   const title = NAV_ITEMS.find((item) => item.to === pathname)?.label ?? ''
 
   return (
-    <header className="flex items-center justify-between border-b px-6 py-4">
+    <header className="flex items-center justify-between min-h-16 shrink-0 border-b bg-card px-6 py-2">
       <h1 className="text-2xl font-semibold">{title}</h1>
       <ModelStatus />
     </header>
