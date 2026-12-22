@@ -42,10 +42,15 @@ def _invalid(message: str, details: list | None = None) -> ApiError:
     return ApiError(422, "VALIDATION_ERROR", message, details)
 
 
-def _read(raw: bytes, **options: int) -> pd.DataFrame:
+def _read(raw: bytes, **options: int | None) -> pd.DataFrame:
     # Toàn bộ ô giữ dạng chuỗi (không suy kiểu) để dòng hỏng không làm hỏng cả cột.
-    frame = pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False, encoding="utf-8-sig", **options)
-    return frame.rename(columns=lambda name: str(name).strip())
+    return pd.read_csv(io.BytesIO(raw), dtype=str, keep_default_na=False, encoding="utf-8-sig", **options)
+
+
+def _read_header(raw: bytes) -> pd.Index:
+    """Tên cột đúng như trong file. Đọc như dòng dữ liệu, vì pandas tự đổi tên cột trùng (`IN_BYTES.1`)."""
+    first_row = _read(raw, header=None, nrows=1).iloc[0]
+    return pd.Index([str(name).strip() for name in first_row])
 
 
 def _require_columns(columns: pd.Index) -> None:
@@ -57,7 +62,7 @@ def _require_columns(columns: pd.Index) -> None:
 
 
 def _reject_repeated_columns(columns: pd.Index) -> None:
-    """Hai tên cột chỉ khác khoảng trắng (`IN_BYTES`, ` IN_BYTES`): không biết lấy cột nào nên báo lỗi."""
+    """Hai cột cùng tên (bỏ qua khoảng trắng hai đầu): không biết lấy cột nào nên báo lỗi."""
     used = {*FEATURE_NAMES, ATTACK_COLUMN}
     repeated = [name for name in columns[columns.duplicated()].unique() if name in used]
     if repeated:
@@ -68,10 +73,10 @@ def _reject_repeated_columns(columns: pd.Index) -> None:
 def read_csv(raw: bytes) -> pd.DataFrame:
     """Đọc header trước, thiếu cột thì dừng ngay; sau đó mới đọc dữ liệu."""
     try:
-        columns = _read(raw, nrows=0).columns
+        columns = _read_header(raw)
         _require_columns(columns)
         _reject_repeated_columns(columns)
-        frame = _read(raw)
+        frame = _read(raw).rename(columns=lambda name: str(name).strip())
     except (pd.errors.ParserError, pd.errors.EmptyDataError, UnicodeDecodeError) as exc:
         raise _invalid("File không phải CSV hợp lệ", [{"issue": str(exc)}]) from exc
     if not isinstance(frame.index, pd.RangeIndex):

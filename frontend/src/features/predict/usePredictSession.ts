@@ -24,6 +24,11 @@ function without(errors: Readonly<Record<string, string>>, name: string): Record
   return rest
 }
 
+/** 422 nêu được trường sai: đã hiện ngay tại ô nhập, không phải lỗi của cả yêu cầu. */
+function isFieldValidationError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 422 && Object.keys(mapServerErrors(error.details)).length > 0
+}
+
 /** Trạng thái của trang Phân loại: form, lỗi từng trường, kết quả gần nhất. */
 export function usePredictSession(featureNames: readonly string[]) {
   const [form, dispatch] = useReducer(formReducer, featureNames, emptyFormState)
@@ -46,16 +51,13 @@ export function usePredictSession(featureNames: readonly string[]) {
     )
   }
 
-  const validationError = mutation.error instanceof ApiError && mutation.error.status === 422
-  const hasFieldErrors = Object.keys(fieldErrors).length > 0
-
   return {
     form,
     fieldErrors,
     result,
     isPending: mutation.isPending,
     /** Lỗi không gắn được vào trường nào (mạng, 503, 500…) — hiển thị ở khu kết quả. */
-    requestError: mutation.isError && !(validationError && hasFieldErrors) ? mutation.error : null,
+    requestError: mutation.isError && !isFieldValidationError(mutation.error) ? mutation.error : null,
     loadSample(sample: SampleResponse) {
       dispatch({ type: 'load-sample', sample })
       setFieldErrors({})
@@ -82,7 +84,7 @@ export function usePredictSession(featureNames: readonly string[]) {
       run({ features: result.features, origin: result.origin, explainClass: name }, () => undefined)
     },
     retry() {
-      if (lastAttempt !== null) run(lastAttempt, () => undefined)
+      if (lastAttempt !== null) run(lastAttempt, setFieldErrors)
     },
   }
 }

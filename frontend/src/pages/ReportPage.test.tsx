@@ -38,6 +38,14 @@ describe('ReportPage', () => {
     expect(within(cards).getByText('33')).toBeInTheDocument()
   })
 
+  test('the scroll area contains its absolutely positioned sr-only text, so the app shell never scrolls away', async () => {
+    renderPage()
+
+    const cards = await screen.findByRole('region', { name: 'Chỉ số mô hình' })
+    // jsdom không tính bố cục: kiểm tra điều kiện CSS (vùng cuộn phải là containing block của `sr-only`).
+    expect(cards.parentElement).toHaveClass('relative', 'overflow-y-auto')
+  })
+
   test('compares every model at 33 features and top-8, with the difference', async () => {
     renderPage()
 

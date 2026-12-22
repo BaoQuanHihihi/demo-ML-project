@@ -234,6 +234,32 @@ describe('PredictPage — 422 validation', () => {
     expect(screen.getByRole('textbox', { name: 'OUT_BYTES' })).toHaveAttribute('aria-invalid', 'true')
   })
 
+  test('fixing every flagged field does not turn the old 422 into a request error', async () => {
+    server.use(metaHandler)
+    const page = renderPredictPage()
+    await loadSampleAndClassify(page, validation)
+
+    await page.user.type(await screen.findByRole('textbox', { name: 'IN_BYTES' }), '1')
+    await page.user.type(screen.getByRole('textbox', { name: 'OUT_BYTES' }), '1')
+
+    expect(screen.queryByText('Dữ liệu chưa hợp lệ')).not.toBeInTheDocument()
+    expect(screen.queryByText('Yêu cầu thất bại')).not.toBeInTheDocument()
+  })
+
+  test('a retry that ends in 422 marks the fields', async () => {
+    server.use(metaHandler)
+    const page = renderPredictPage()
+    let down = true
+    await loadSampleAndClassify(page, () => (down ? HttpResponse.error() : validation()))
+    await screen.findByText('Không kết nối được backend (:8000)')
+
+    down = false
+    await page.user.click(screen.getByRole('button', { name: 'Thử lại' }))
+
+    expect(await screen.findByText(/2 trường cần sửa: IN_BYTES, OUT_BYTES/)).toBeInTheDocument()
+    expect(screen.queryByText('Yêu cầu thất bại')).not.toBeInTheDocument()
+  })
+
   test('non-numeric text is flagged locally without calling the API', async () => {
     server.use(metaHandler)
     let calls = 0

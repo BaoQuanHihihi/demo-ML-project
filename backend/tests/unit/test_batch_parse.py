@@ -99,6 +99,17 @@ def test_columns_that_only_differ_by_spaces_are_reported_as_repeated(name):
     assert error.details == [{"field": name, "issue": "cột bị lặp"}]
 
 
+@pytest.mark.parametrize("name", ["IN_BYTES", "Attack"])
+def test_columns_with_the_same_name_are_reported_as_repeated(name):
+    """pandas tự đổi cột trùng thành `IN_BYTES.1`, nên phải kiểm tra trên dòng tiêu đề gốc."""
+    header, row = make_raw_csv(1, extra={"Attack": ["ddos"]}).decode().splitlines()
+
+    error = _error(f"{header},{name}\n{row},1\n".encode())
+
+    assert (error.status_code, error.code) == (422, "VALIDATION_ERROR")
+    assert error.details == [{"field": name, "issue": "cột bị lặp"}]
+
+
 def test_repeated_extra_columns_do_not_matter():
     raw = make_raw_csv(1, extra={"ghi_chu": ["a"], " ghi_chu": ["b"]})
 

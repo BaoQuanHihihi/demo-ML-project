@@ -15,6 +15,8 @@ export class ApiError extends Error {
 }
 
 const NETWORK_ERROR_MESSAGE = 'Không kết nối được backend (:8000)'
+/** Proxy của Vite trả các mã này (body rỗng) khi backend tắt; backend không tự trả chúng. */
+const GATEWAY_STATUSES: readonly number[] = [502, 504]
 
 interface ErrorEnvelope {
   error: { code: string; message: string; details?: unknown }
@@ -36,6 +38,9 @@ async function toApiError(response: Response): Promise<ApiError> {
   if (isErrorEnvelope(body)) {
     const { code, message, details } = body.error
     return new ApiError(response.status, code, message, details ?? null)
+  }
+  if (GATEWAY_STATUSES.includes(response.status)) {
+    return new ApiError(response.status, 'NETWORK_ERROR', NETWORK_ERROR_MESSAGE)
   }
   return new ApiError(response.status, 'HTTP_ERROR', `Yêu cầu thất bại (HTTP ${response.status})`)
 }

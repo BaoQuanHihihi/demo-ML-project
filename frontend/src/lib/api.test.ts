@@ -33,12 +33,20 @@ describe('apiGet', () => {
   })
 
   test('falls back to a generic ApiError when the body is not the error envelope', async () => {
-    server.use(http.get('*/api/html', () => new HttpResponse('<h1>oops</h1>', { status: 502 })))
+    server.use(http.get('*/api/html', () => new HttpResponse('<h1>oops</h1>', { status: 500 })))
 
     const error = await apiGet('/api/html').catch((e: unknown) => e)
 
     expect(error).toBeInstanceOf(ApiError)
-    expect(error).toMatchObject({ status: 502, code: 'HTTP_ERROR' })
+    expect(error).toMatchObject({ status: 500, code: 'HTTP_ERROR' })
+  })
+
+  test.each([502, 504])('treats an empty HTTP %i from the dev proxy as an unreachable backend', async (status) => {
+    server.use(http.get('*/api/down', () => new HttpResponse('', { status })))
+
+    const error = await apiGet('/api/down').catch((e: unknown) => e)
+
+    expect(error).toMatchObject({ status, code: 'NETWORK_ERROR' })
   })
 
   test('maps a network failure to ApiError with code NETWORK_ERROR', async () => {

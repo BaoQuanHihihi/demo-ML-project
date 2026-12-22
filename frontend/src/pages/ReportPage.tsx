@@ -44,7 +44,7 @@ export function ReportPage() {
   const { meta } = report
   const nUniqueRows = meta.n_train_rows + meta.n_val_rows + meta.n_test_rows
   return (
-    <div className="flex h-full min-h-0 flex-col gap-4 overflow-y-auto pr-1 *:shrink-0">
+    <div className="relative flex h-full min-h-0 flex-col gap-4 overflow-y-auto pr-1 *:shrink-0">
       <MetricCards report={report} />
       <CompareTable report={report} />
       <PerClassTable report={report} />
