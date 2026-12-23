@@ -27,37 +27,42 @@ def test_headline_is_the_five_seed_result_on_33_features(body):
     headline = body["headline"]
 
     assert (headline["n_features"], headline["n_seeds"]) == (33, 5)
-    assert headline["macro_f1"]["mean"] == pytest.approx(0.7682, abs=5e-5)
-    assert headline["macro_f1"]["std"] == pytest.approx(0.0020, abs=5e-5)
+    assert headline["macro_f1"]["mean"] == pytest.approx(0.5099, abs=5e-5)
+    assert headline["macro_f1"]["std"] == pytest.approx(0, abs=1e-9)
     assert headline["majority_macro_f1"] == pytest.approx(0.0421, abs=5e-5)
 
 
-def test_comparison_matches_the_published_table(body):
-    rows = {
-        row["model"]: (round(row["full"]["mean"], 4), round(row["top"]["mean"], 4))
-        for row in body["comparison"]["rows"]
-    }
+def test_only_logistic_regression_is_reported_with_the_published_scores(body):
+    (row,) = body["comparison"]["rows"]
 
-    assert rows == {
-        "LightGBM": (0.7682, 0.7482),
-        "Random Forest": (0.7503, 0.7433),
-        "MLP": (0.7243, 0.6876),
-        "Logistic regression": (0.5099, 0.3037),
-    }
+    assert row["model"] == "Logistic regression"
+    assert (round(row["full"]["mean"], 4), round(row["top"]["mean"], 4)) == (0.5099, 0.3037)
     assert len(body["comparison"]["top_features"]) == 8
+    assert set(body["meta"]["sources"]) == {"logreg_full", "logreg_top", "prepare_summary"}
 
 
-def test_deployed_seed_is_marked_and_owns_the_confusion_matrix(body):
-    (deployed,) = [seed for seed in body["seeds"] if seed["deployed"]]
+def test_training_describes_the_deployed_model(body):
+    training = body["training"]
+
+    assert (training["input_transform"], training["solver"], training["C"]) == ("log1p", "lbfgs", 10)
+    assert (training["n_iter"], training["max_iter"]) == (314, 1000)
+    assert training["val_macro_f1"] == pytest.approx(0.5128, abs=5e-5)
+    assert training["test_macro_f1"] == pytest.approx(body["headline"]["macro_f1"]["mean"])
+    assert training["seeds_identical"] is True
+
+
+def test_confusion_matrix_covers_the_whole_test_split(body):
     matrix = body["confusion_matrix"]
 
-    assert (deployed["seed"], deployed["best_iteration"]) == (0, 139)
     assert body["meta"]["deployed_seed"] == 0
     assert sum(map(sum, matrix["counts"])) == body["meta"]["n_test_rows"] == N_TEST_ROWS
     assert len(matrix["labels"]) == len(matrix["counts"]) == 10
 
 
-def test_rankings_cover_all_33_features(body):
-    assert len(body["shap_ranking"]) == len(body["gain_importance"]) == 33
-    assert [point["k"] for point in body["k_curve"]][-1] == 33
-    assert sum(item["gain_pct"] for item in body["gain_importance"]) == pytest.approx(100)
+def test_ranking_covers_all_33_features_in_descending_order(body):
+    ranking = body["shap_ranking"]
+    scores = [item["mean_abs_shap"] for item in ranking]
+
+    assert [item["rank"] for item in ranking] == list(range(1, 34))
+    assert scores == sorted(scores, reverse=True)
+    assert all(item["top_class"] in body["meta"]["class_names"] for item in ranking)

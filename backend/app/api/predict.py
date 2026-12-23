@@ -11,5 +11,5 @@ router = APIRouter(prefix="/api", tags=["predict"])
 
 @router.post("/predict", response_model=PredictResponse)
 def predict(request: PredictRequest, model: ModelDep, domains: DomainsDep) -> PredictResponse:
-    """Phân loại một luồng; kèm giải thích TreeSHAP (logit) khi `explain = true`."""
+    """Phân loại một luồng; kèm giải thích SHAP (logit) khi `explain = true`."""
     return predict_service.predict(model, domains, request)

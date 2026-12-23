@@ -4,10 +4,10 @@ import { formatSigned } from '@/features/predict/format'
 import { formatMeanStd } from './score'
 import type { ReportResponse } from './types'
 
-const TITLE = 'Macro-F1 theo model và số đặc trưng'
+const TITLE = 'Macro-F1 khi bỏ bớt đặc trưng'
 const DELTA_DIGITS = 4
 
-/** Bốn model của ML-project-20261, mỗi model ở đủ đặc trưng và ở nhóm đặc trưng SHAP xếp đầu. */
+/** Logistic regression ở đủ đặc trưng và ở nhóm 8 đặc trưng ML-project-20261 chọn chung cho mọi model. */
 export function CompareTable({ report }: { readonly report: ReportResponse }) {
   const { comparison, headline } = report
   const nFull = headline.n_features
@@ -15,7 +15,7 @@ export function CompareTable({ report }: { readonly report: ReportResponse }) {
   return (
     <SectionCard
       title={TITLE}
-      note={`Tập test, trung bình ± độ lệch chuẩn qua ${headline.n_seeds} seed. Top-${nTop} là các đặc trưng SHAP xếp đầu: ${comparison.top_features.join(', ')}.`}
+      note={`Tập test, trung bình qua ${headline.n_seeds} seed. Top-${nTop} là bộ đặc trưng ML-project-20261 chọn theo một mô hình cây, không phải theo Logistic regression: ${comparison.top_features.join(', ')}.`}
     >
       <DataTable
         label={TITLE}

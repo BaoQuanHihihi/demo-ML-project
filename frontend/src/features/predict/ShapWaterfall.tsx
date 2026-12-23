@@ -105,7 +105,8 @@ export function ShapWaterfall({
           )}
         </div>
         <p className="text-sm text-muted-foreground">
-          Đơn vị <strong>logit</strong> (điểm thô của LightGBM, chưa qua softmax): raw score = bias + Σ đóng góp.
+          Đơn vị <strong>logit</strong> (điểm tuyến tính của Logistic regression, chưa qua softmax): raw score = bias + Σ đóng góp,
+          mỗi đóng góp = hệ số × giá trị đã lấy log1p và chuẩn hóa.
           Thanh <Swatch color={classColor(explained)} /> màu lớp đẩy về lớp {explained}, thanh{' '}
           <Swatch color={NEGATIVE_COLOR} /> xám đẩy ra xa (dấu + / − ghi rõ bên phải).
         </p>

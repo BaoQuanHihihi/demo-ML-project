@@ -1,38 +1,36 @@
 # 03 — Mô hình và dữ liệu
 
-## 1. Mô hình LightGBM 33 đặc trưng
+## 1. Mô hình Logistic regression 33 đặc trưng
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Nguồn | `ML-project-20261/runs/lgbm/20261222-1054_lgbm_e9da166/seed_0/` |
-| File backend nạp | `model.txt` (~30 MB, định dạng gốc của LightGBM, không phải pickle) |
-| Bài toán | `multiclass`, 10 lớp |
-| Đặc trưng | 33 cột, **tất cả là số**; model không có đặc trưng categorical |
-| Số vòng boosting | **139** (dừng sớm theo macro-F1 val, chờ 100 vòng) → 139 × 10 = 1.390 cây |
-| Siêu tham số chính | `learning_rate=0.05324`, `num_leaves=242`, `min_child_samples=50`, `subsample=0.998`, `colsample_bytree=0.9745`, `reg_lambda=0.24`, `min_child_weight=1.0`; không dùng trọng số lớp |
-| Phiên bản | LightGBM 4.7.0, Python 3.14 |
+| Nguồn | `ML-project-20261/runs/logreg/20261222-1051_logreg_e9da166/seed_0/model.joblib` |
+| File backend nạp | `model.json` (~12 KB), do `make model` xuất; chỉ có tham số, không phải pickle |
+| Bài toán | softmax 10 lớp |
+| Đặc trưng | 33 cột, **tất cả là số** |
+| Tiền xử lý của model | `log1p` cả 33 cột → StandardScaler (trung bình, độ lệch chuẩn học trên train) |
+| Siêu tham số | `C=10` (phạt L2), `lbfgs`, `max_iter=1000`, hội tụ sau **314** vòng; không dùng trọng số lớp |
 
-`model.txt` được lưu ở vòng tốt nhất, nên `predict` và `pred_contrib` đều dùng hết số cây trong file, không cần truyền
-`num_iteration`.
+Dự đoán: `z = (log1p(x) − mean) / scale`, `raw = z · coef + intercept`, `proba = softmax(raw)`.
 
-**Vì sao là seed 0.** Run này huấn luyện cùng cấu hình với 5 seed. Demo chỉ chạy được một model nên lấy seed 0, là seed
-đã dùng khi tinh chỉnh tham số; chọn trước, không chọn theo điểm test. Seed 0 tình cờ có macro-F1 test cao nhất trong
-5 seed (0,7707), nên trang Kết quả đặt trung bình 5 seed (0,7682 ± 0,0020) lên đầu và ghi riêng điểm của model đang chạy.
+**Vì sao là seed 0.** `lbfgs` tất định nên cả 5 seed cho đúng một kết quả (độ lệch chuẩn 0); chọn seed nào cũng như nhau.
+
+LightGBM (`runs/lgbm/20261222-1054_lgbm_e9da166`) đang tạm cất, cách dùng lại ở `backend/models/README.md`.
 
 ## 2. Lớp
 
-| id | Lớp | Dòng test | F1 test (5 seed) |
+| id | Lớp | Dòng test | F1 test |
 |---|---|---|---|
-| 0 | Benign | 55.323 | 0,9487 |
-| 1 | Scanning | 4.771 | 0,6189 |
-| 2 | XSS | 41.146 | 0,8385 |
-| 3 | DDoS | 43.213 | 0,9726 |
-| 4 | Password | 34.087 | 0,8317 |
-| 5 | DoS | 1.566 | 0,4263 |
-| 6 | Injection | 26.685 | 0,7430 |
-| 7 | Backdoor | **24** | 0,6511 |
-| 8 | MITM | 693 | 0,7841 |
-| 9 | Ransomware | 112 | 0,8672 |
+| 0 | Benign | 55.323 | 0,7933 |
+| 1 | Scanning | 4.771 | 0,2357 |
+| 2 | XSS | 41.146 | 0,7181 |
+| 3 | DDoS | 43.213 | 0,8984 |
+| 4 | Password | 34.087 | 0,7087 |
+| 5 | DoS | 1.566 | 0,2133 |
+| 6 | Injection | 26.685 | 0,4857 |
+| 7 | Backdoor | **24** | 0,1429 |
+| 8 | MITM | 693 | 0,4597 |
+| 9 | Ransomware | 112 | 0,4431 |
 
 ML-project-20261 bỏ trùng 16.940.496 dòng CSV theo (33 đặc trưng đã sửa, nhãn), còn 1.038.096 dòng, rồi chia phân tầng
 60/20/20 với seed 42: train 622.857, val 207.619, test **207.620**.
@@ -40,7 +38,7 @@ ML-project-20261 bỏ trùng 16.940.496 dòng CSV theo (33 đặc trưng đã s�
 CSV gốc ghi nhãn chữ thường (`ddos`, chỉ `Benign` viết hoa); giao diện và API hiện tên ở bảng trên. Backdoor chỉ có 24
 dòng test nên điểm của lớp này dao động mạnh, giao diện phải ghi chú chỗ đó.
 
-## 3. 33 đặc trưng (đúng thứ tự trong `model.txt`)
+## 3. 33 đặc trưng (đúng thứ tự trong `model.json`)
 
 Cột **Kiểu** chỉ quyết định cách hiện trên form: *mã* là ô chọn có danh sách giá trị đã thấy ở train, *số* là ô nhập số.
 Với model thì cả hai đều là số.
@@ -90,7 +88,7 @@ Không dùng IP, cổng và các cột định danh khác của CSV gốc.
 giá trị nProbe ghi sai đã được sửa (mục 4.2).
 
 ```
-raw (33 cột, như CSV gốc) ──raw_netflow.convert_raw──▶ processed (33 cột, đã sửa) ──▶ LightGBM
+raw (33 cột, như CSV gốc) ──raw_netflow.convert_raw──▶ processed (33 cột, đã sửa) ──▶ model
                                     └─▶ transforms (trường nào bị đổi, vì sao) + dòng lỗi
 ```
 
@@ -148,8 +146,8 @@ Việt, vd `ICMP_TYPE: 2048 → 0` vì `PROTOCOL=17, không phải ICMP / ICMPv6
 `convert_raw(frame)` là hàm thuần (không sửa `frame`), trả kết quả đóng băng: bảng đã sửa của các dòng hợp lệ, giá trị gốc
 đã đọc thành số, `transforms` từng dòng, vị trí gốc và danh sách dòng lỗi.
 
-Ngoài 5 phép này không có bước nào khác: không mã hóa `L7_PROTO`, không chuẩn hóa, không đưa cờ TCP về 0 khi luồng không
-phải TCP.
+Ngoài 5 phép này, bước sửa không làm gì khác: không mã hóa `L7_PROTO`, không đưa cờ TCP về 0 khi luồng không
+phải TCP. `log1p` và chuẩn hóa nằm trong model (mục 1), nên `processed` vẫn là giá trị NetFlow đọc được.
 
 ### 4.3 Nhãn (tùy chọn, cho CSV)
 
@@ -159,20 +157,21 @@ như cột thừa. Mỗi dòng CSV là **một luồng**, nên chỉ số của 
 
 ### 4.4 Giá trị chưa từng thấy
 
-Với 8 trường dạng mã, giá trị không có trong tập train **không** làm lỗi, LightGBM vẫn dự đoán, nhưng response kèm
+Với 8 trường dạng mã, giá trị không có trong tập train **không** làm lỗi, model vẫn dự đoán, nhưng response kèm
 `warnings` nêu rõ trường và giá trị. Tập giá trị đã thấy lấy từ `feature_domains.json` (mục 5). Kiểm tra trên giá trị **đã
 sửa** (cái model nhìn thấy), vì thế `ICMP_TYPE` rác của luồng TCP (đã về 0) không bị cảnh báo.
 
 ## 5. Dữ liệu sinh sẵn — `backend/data/` (có commit)
 
 Sinh bằng `make samples` (`scripts/export_samples.py` + `scripts/export_lib/`), đọc ML-project-20261 **chỉ đọc**, cần
-model đã copy. Mất khoảng 30 giây vì phải quét CSV gốc 2,7 GB. Chạy lại → file **giống hệt từng byte** (seed 42).
+model đã tạo. Mất khoảng 30 giây vì phải quét CSV gốc 2,7 GB. Chạy lại → file **giống hệt từng byte** (seed 42).
 
 | File | Nội dung | Kích thước |
 |---|---|---|
 | `test_samples.parquet` | Toàn bộ 207.620 dòng test ở dạng **raw**: `row_id` + 33 đặc trưng + `target` + `flow_count` (số luồng của CSV gốc trùng với dòng này) + `pred` (dự đoán của model đang chạy) | 4,1 MB |
 | `feature_domains.json` | Thống kê **train**: trường mã → `values: [{value, label, count}]` (giá trị đã thấy, tăng dần); trường số → `min, p1, p50, p99, max` | 38 KB |
-| `report.json` | Số liệu trang F2 (mục 6) | 18 KB |
+| `report.json` | Số liệu trang F2 (mục 6) | 14 KB |
+| `lightgbm-33/report.json` | Số liệu của bản LightGBM tạm cất; API không đọc, script không ghi | 18 KB |
 | `samples/batch_small.csv` | 1.000 dòng, chia **đều theo lớp** (108–109 dòng/lớp; Backdoor chỉ có 24 dòng nên lấy hết) | 120 KB |
 | `samples/batch_mixed.csv` | 5.000 dòng, giữ **tỷ lệ lớp của tập test**: Benign 1.332 · DDoS 1.041 · XSS 991 · Password 821 · Injection 642 · Scanning 115 · DoS 38 · MITM 17 · Ransomware 3 · Backdoor 0 (tỷ lệ của lớp này chưa tới 1 dòng) | 615 KB |
 
@@ -186,9 +185,9 @@ Script **tự kiểm tra trước khi ghi**, lệch → in chỗ lệch, thoát 
 
 1. Tổng số dòng CSV và số dòng mỗi phép sửa đã đổi trùng `prepare_summary.json`, trên cả 16.940.496 dòng.
 2. Mọi dòng test tìm được dòng gốc; giá trị sau khi sửa trùng `dataset.parquet`; số dòng trùng khớp `dup_count`.
-3. Confusion matrix tính lại bằng `model.txt` đã copy trùng **từng ô** với `metrics.json` của seed 0.
-4. Macro-F1 từng seed của cả 8 run tính lại từ confusion matrix trùng `metrics.json`.
-5. Bảng SHAP và gain nói về đúng 33 đặc trưng; bộ top-8 đúng là 8 hạng đầu của SHAP.
+3. Confusion matrix tính lại bằng `model.json` trùng **từng ô** với `metrics.json` của seed 0.
+4. Macro-F1 từng seed của cả 2 run tính lại từ confusion matrix trùng `metrics.json`.
+5. Bảng SHAP nói về đúng 33 đặc trưng; bộ top-8 nằm trong 33 đặc trưng đó.
 6. Hai CSV mẫu đọc lại từ đúng chuỗi sẽ ghi cho lại đúng dòng test theo `row_id`.
 
 Không lấy dòng nào từ train/val cho các file mẫu; `feature_domains.json` chỉ là thống kê train.
@@ -199,42 +198,34 @@ Lấy từ output của ML-project-20261, **không chép tay**. Tên run đượ
 
 | Phần | Nguồn trong ML-project-20261 |
 |---|---|
-| `headline`, `seeds`, `per_class`, `confusion_matrix` (33 đặc trưng) | `runs/lgbm/20261222-1054_lgbm_e9da166` |
-| `per_class` (top-8) | `runs/lgbm/20261222-1108_lgbm_e9da166` |
-| `comparison` | 8 run của LightGBM, Random Forest, MLP, Logistic regression ở 33 và 8 đặc trưng |
-| `k_curve`, `shap_ranking` | `runs/shap/20261220-2319_shap_4236f5c` |
-| `gain_importance` | `training_summary.json` của model đang chạy |
+| `headline`, `per_class`, `confusion_matrix` (33 đặc trưng) | `runs/logreg/20261222-1051_logreg_e9da166` |
+| `per_class`, `comparison` (top-8) | `runs/logreg/20261222-1107_logreg_e9da166` |
+| `training` | tham số trong `model.json`; macro-F1 val tính lại bằng model đang chạy trên tập val |
+| `shap_ranking` | tính bằng model đang chạy trên toàn bộ tập train |
 | Số dòng CSV / train / val / test | `data/processed/prepare_summary.json` |
 
-Macro-F1 test (trung bình ± độ lệch chuẩn, 5 seed):
+Macro-F1 test (5 seed, độ lệch chuẩn 0): **0,5099** với 33 đặc trưng, 0,3037 với top-8; luôn đoán lớp đông nhất được
+0,0421. Macro-F1 val của model đang chạy: 0,5128.
 
-| Model | 33 đặc trưng | Top-8 |
-|---|---|---|
-| LightGBM | **0,7682 ± 0,0020** | 0,7482 ± 0,0026 |
-| Random Forest | 0,7503 ± 0,0025 | 0,7433 ± 0,0020 |
-| MLP | 0,7243 ± 0,0040 | 0,6876 ± 0,0118 |
-| Logistic regression | 0,5099 | 0,3037 |
-| Luôn đoán lớp đông nhất | 0,0421 | |
+Phải nói rõ trên giao diện:
 
-Hai điều phải nói rõ trên giao diện:
-
-- `k_curve` là số **val**, không phải test.
-- Bảng SHAP và đường theo k được tính từ một lần huấn luyện LightGBM **trước** run đang chạy, trên mẫu lấy từ tập
-  train. Chúng giải thích vì sao chọn 8 đặc trưng đó, không phải giải thích đúng model trong demo. Cột gain thì lấy từ
-  chính model đang chạy.
+- Bộ top-8 được chọn theo một mô hình cây, không phải theo Logistic regression.
+- `shap_ranking`: mean |SHAP| lấy trung bình trong từng lớp thật rồi mới trung bình 10 lớp, để lớp đông không lấn át.
+  Kèm lớp có |hệ số| lớn nhất. Các đặc trưng tương quan mạnh chia nhau hệ số nên không đọc riêng lẻ từng hệ số.
 
 Cấu trúc khóa: xem `GET /api/report` trong [05-api.md](05-api.md).
 
-## 7. Giải thích bằng TreeSHAP
+## 7. Giải thích bằng SHAP tuyến tính
 
 ```python
-contrib = booster.predict(X, pred_contrib=True)         # X: (n, 33) float64
-contrib = contrib.reshape(len(X), 10, 33 + 1)           # [:, c, :33] đóng góp; [:, c, 33] bias
-raw = booster.predict(X, raw_score=True)                # (n, 10)
+z = (np.log1p(X) - mean) / scale                        # X: (n, 33) float64, đã sửa lỗi nProbe
+contrib = z[:, None, :] * coef[None, :, :]              # (n, 10, 33); bias = intercept
+raw = z @ coef.T + intercept                            # (n, 10)
 ```
 
-- **Bất biến** (kiểm tra trong test): `contrib[i, c, :].sum() ≈ raw[i, c]` (sai số ≤ 1e-6);
-  `softmax(raw[i]) ≈ predict_proba[i]`.
+- `z` có trung bình 0 trên train, nên hệ số × `z` chính là SHAP so với luồng trung bình của train (coi các đặc trưng độc
+  lập). Không cần thư viện SHAP.
+- **Bất biến** (kiểm tra trong test): `bias + Σ contrib = raw` (sai số ≤ 1e-6); `softmax(raw) = predict_proba`.
 - Đơn vị là **logit** (raw margin), không phải xác suất. Giao diện ghi rõ.
 - Mặc định giải thích **lớp được dự đoán**; cho phép chọn lớp khác (vd lớp thật khi dự đoán sai).
 - Trả về top-k (mặc định 8) đặc trưng theo |đóng góp|, phần còn lại gộp thành "33 − k đặc trưng khác". Số 8 này là số

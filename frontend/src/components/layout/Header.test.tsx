@@ -24,8 +24,8 @@ describe('Header model status', () => {
         HttpResponse.json({
           status: 'ok',
           model_loaded: true,
-          model: 'lightgbm-33',
-          best_iteration: 139,
+          model: 'logreg-33',
+          n_iter: 314,
           n_features: 33,
         }),
       ),
@@ -33,7 +33,7 @@ describe('Header model status', () => {
 
     renderHeader()
 
-    expect(await screen.findByText('LightGBM · 33 đặc trưng')).toBeInTheDocument()
+    expect(await screen.findByText('Logistic regression · 33 đặc trưng')).toBeInTheDocument()
   })
 
   test('shows the not-loaded state with guidance when the backend answers 503', async () => {

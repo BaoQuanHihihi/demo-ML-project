@@ -21,7 +21,7 @@ def test_defaults_match_architecture_table(monkeypatch):
 
     settings = Settings(_env_file=None)
 
-    assert settings.model_dir == Path("models/lightgbm-33")
+    assert settings.model_dir == Path("models/logreg-33")
     assert settings.data_dir == Path("data")
     assert settings.cors_origins == ["http://localhost:5173"]
     assert settings.max_upload_mb == 20

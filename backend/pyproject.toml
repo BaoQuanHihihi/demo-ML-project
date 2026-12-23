@@ -36,7 +36,7 @@ testpaths = ["tests"]
 pythonpath = ["../scripts"]
 addopts = "-ra"
 markers = [
-    "model: cần model thật (backend/models/lightgbm-33/model.txt); tự skip khi thiếu",
+    "model: cần model thật (backend/models/logreg-33/model.json); tự skip khi thiếu",
     "export: chạy lại cả script trên CSV gốc 2,7 GB (~30 giây); bỏ qua bằng `-m 'not export'`",
 ]
 

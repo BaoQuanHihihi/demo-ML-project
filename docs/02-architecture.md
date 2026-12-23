@@ -18,8 +18,8 @@
 └──────┬─────────────────────────────┬─────────────────────────────────┘
        │ nạp 1 lần lúc khởi động     │ đọc file tĩnh
 ┌──────▼────────────────────┐  ┌─────▼─────────────────────────────────┐
-│ backend/models/lightgbm-33 │  │ backend/data/  (commit)               │
-│  model.txt                 │  │  test_samples.parquet · report.json · │
+│ backend/models/logreg-33   │  │ backend/data/  (commit)               │
+│  model.json                │  │  test_samples.parquet · report.json · │
 │                            │  │  feature_domains.json · samples/*.csv │
 │  (gitignored, copy tay)    │  │  (sinh bằng scripts/export_samples.py)│
 └────────────────────────────┘  └───────────────────────────────────────┘
@@ -31,7 +31,7 @@
 |---|---|---|
 | Backend runtime | Python 3.14 | |
 | Web framework | FastAPI + uvicorn | Tự sinh OpenAPI → sinh kiểu TS |
-| Mô hình | LightGBM 4.7.0 | **Cùng phiên bản** với lúc huấn luyện |
+| Mô hình | Logistic regression, tính bằng numpy | Chỉ cần hệ số và scaler; `lightgbm` còn trong phụ thuộc cho phần tạm cất |
 | Tiền xử lý | `app/services/repair.py` | Port 5 phép sửa nProbe của ML-project-20261, viết bằng numpy |
 | Cấu hình | `pydantic-settings` | Đọc biến môi trường / `.env` |
 | Quản lý gói Python | `uv` | |
@@ -63,10 +63,11 @@ demo-ML-project/
 │   │   │                       # meta.py (gồm /health)
 │   │   │                       # deps.py: lấy service từ app.state, chưa nạp → 503
 │   │   ├── schemas/            # flow.py · prediction.py · batch.py · report.py · stream.py · common.py
-│   │   └── services/           # model_service.py · sample_service.py · batch_service.py · batch_parse.py ·
+│   │   └── services/           # model_service.py · flow_predictor.py · sample_service.py · batch_service.py · batch_parse.py ·
 │   │                           # report_service.py · stream_service.py · raw_netflow.py · repair.py ·
 │   │                           # predict_service.py · meta_service.py · feature_domains.py ·
-│   │                           # catalog.py (hằng số đặc trưng/lớp) · data_files.py
+│   │                           # catalog.py (hằng số đặc trưng/lớp) · data_files.py ·
+│   │                           # lightgbm_service.py (tạm cất, không được import)
 │   ├── models/                 # gitignored, chỉ commit README.md
 │   ├── data/                   # mẫu test, miền giá trị, report.json, samples/ (commit, ~5 MB)
 │   └── tests/                  # unit/ + api/ + scripts/
@@ -81,7 +82,7 @@ demo-ML-project/
         │   ├── batch/     # FileDrop, BatchResults, ResultsTable, ClassDistribution
         │   ├── live/      # useFlowStream, ringBuffer, Timeline, AlertList, AlertDialog
         │   ├── health/    # trạng thái model ở Header
-        │   └── report/    # MetricCards, CompareTable, PerClassTable, ConfusionMatrix, SeedTable, KCurve, ShapGlobal
+        │   └── report/    # MetricCards, CompareTable, PerClassTable, ConfusionMatrix, TrainingInfo, ShapGlobal (lightgbm/: tạm cất)
         ├── lib/            # api.ts, utils.ts (cn), classColors.ts
         └── types/api.ts    # sinh tự động
 ```
@@ -94,19 +95,19 @@ File nguồn ≤ 400 dòng (trần 800), hàm < 50 dòng.
 ### 4.1 Phân lớp
 
 - **api/**: chỉ nhận request, validate bằng Pydantic, gọi service, trả schema. Không chứa logic ML.
-- **services/**: logic. `model_service` là nơi duy nhất chạm vào LightGBM.
+- **services/**: logic. `model_service` là nơi duy nhất tính điểm của model; phần dùng chung (softmax, top-k SHAP)
+  ở `flow_predictor`. `lightgbm_service` đang tạm cất, không module nào của `app` import.
 - **schemas/**: hợp đồng vào/ra; là nguồn sinh OpenAPI.
 
 ### 4.2 Vòng đời mô hình
 
-- Nạp **một lần** trong `lifespan` của FastAPI: `lgb.Booster(model_file=…/model.txt)`, bọc trong `ModelService`;
+- Nạp **một lần** trong `lifespan` của FastAPI: `load_model(…/model.json)`, bọc trong `ModelService`;
   cùng lúc nạp `feature_domains.json` và `test_samples.parquet` (thiếu → dừng, gợi ý `make samples`).
-- Thiếu `model.txt` → **dừng khởi động** với thông báo rõ ràng trỏ tới `backend/models/README.md`.
+- Thiếu `model.json` → **dừng khởi động** với thông báo rõ ràng trỏ tới `backend/models/README.md`.
 - Kiểm tra lúc khởi động: tên và thứ tự đặc trưng trong file đúng 33 đặc trưng ở
-  [03-model-and-data.md](03-model-and-data.md) mục 3; 10 lớp; 139 vòng boosting. Lệch → dừng. `model.txt` không ghi
-  tên lớp, nên thứ tự lớp được kiểm tra ở bước `make samples` (mục 5 của [03](03-model-and-data.md)).
-- Gọi `booster.predict` có bọc `threading.Lock` (endpoint đồng bộ chạy trong threadpool; demo một người dùng
-  nên khóa không ảnh hưởng tốc độ, đổi lại an toàn).
+  [03-model-and-data.md](03-model-and-data.md) mục 3; 10 lớp; đúng run và seed; tham số hữu hạn. Lệch → dừng. Thứ
+  tự lớp được kiểm tra ở bước `make samples` (mục 5 của [03](03-model-and-data.md)).
+- Suy luận chỉ đọc các mảng numpy đã khóa ghi, nên gọi song song từ threadpool không cần khóa.
 - `/api/stream` là endpoint async: dự đoán chạy qua `asyncio.to_thread`, event loop chỉ lo nhịp phát. Luồng phát không
   tự kết thúc, nên uvicorn cần `--timeout-graceful-shutdown` (đã đặt trong Makefile), nếu không Ctrl+C và `--reload` sẽ
   treo khi còn trang đang nghe.
@@ -115,7 +116,7 @@ File nguồn ≤ 400 dòng (trần 800), hàm < 50 dòng.
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `MODEL_DIR` | `models/lightgbm-33` | Thư mục chứa `model.txt` |
+| `MODEL_DIR` | `models/logreg-33` | Thư mục chứa `model.json` |
 | `DATA_DIR` | `data` | Dữ liệu mẫu và `report.json` |
 | `CORS_ORIGINS` | `http://localhost:5173` | Chỉ cần khi không dùng proxy |
 | `MAX_UPLOAD_MB` | `20` | Giới hạn file CSV |
@@ -126,7 +127,7 @@ File nguồn ≤ 400 dòng (trần 800), hàm < 50 dòng.
 
 ### 4.4 Quan hệ với ML-project-20261
 
-Lúc **chạy web**, backend không cần ML-project-20261: chỉ cần `model.txt` và các file trong `backend/data/`. Phần dùng
+Lúc **chạy web**, backend không cần ML-project-20261: chỉ cần `model.json` và các file trong `backend/data/`. Phần dùng
 chung duy nhất là 5 phép sửa nProbe, được **port** sang `app/services/repair.py` thay vì import, vì `src/repair.py`
 nằm trong một dự án không đóng gói thành package và sửa trực tiếp DataFrame đầu vào.
 

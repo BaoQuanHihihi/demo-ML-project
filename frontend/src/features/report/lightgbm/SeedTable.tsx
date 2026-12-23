@@ -1,13 +1,13 @@
 import { DataTable } from '@/components/DataTable'
 import { SectionCard } from '@/components/SectionCard'
 import { cn } from '@/lib/utils'
-import { formatScore } from './score'
-import type { ReportResponse } from './types'
+import { formatScore } from '../score'
+import type { LightGbmReport } from './types'
 
 const TITLE = 'Kết quả từng seed'
 
 /** Các lần huấn luyện LightGBM cùng cấu hình, khác seed; dòng đậm là model demo đang chạy. */
-export function SeedTable({ report }: { readonly report: ReportResponse }) {
+export function SeedTable({ report }: { readonly report: LightGbmReport }) {
   return (
     <SectionCard title={TITLE}>
       <DataTable

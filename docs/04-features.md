@@ -61,22 +61,21 @@ Mỗi tính năng gồm: mục đích, luồng thao tác, quy tắc, tiêu chí 
 
 ## F2 — Kết quả mô hình (MVP)
 
-**Mục đích:** số liệu đánh giá trung thực, khớp bảng kết quả của ML-project-20261; cho thấy LightGBM hơn các model khác ở
-đâu và bỏ bớt đặc trưng thì mất bao nhiêu.
+**Mục đích:** số liệu đánh giá trung thực, khớp bảng kết quả của ML-project-20261; cho thấy Logistic regression tốt và
+kém ở lớp nào, bỏ bớt đặc trưng thì mất bao nhiêu.
 
 ### Nội dung (đọc từ `report.json`, không tính lại khi chạy)
 
-1. **Thẻ chỉ số**: macro-F1 và macro-recall (trung bình 5 seed, ± độ lệch chuẩn, kèm mốc "luôn đoán lớp đông nhất"),
-   macro-F1 của đúng model đang chạy (seed 0), số đặc trưng.
-2. **So sánh model**: LightGBM, Random Forest, MLP, Logistic regression ở 33 đặc trưng và top-8, kèm Δ; liệt kê tên 8 đặc trưng.
-3. **F1 / recall từng lớp** của LightGBM ở 33 và top-8; tô vàng lớp yếu (F1 < 0.8) và ghi chú Backdoor chỉ có 24
-   dòng test.
+1. **Thẻ chỉ số**: macro-F1 và macro-recall trên test (kèm mốc "luôn đoán lớp đông nhất"), macro-F1 trên val, số đặc
+   trưng. Các seed trùng nhau thì ghi "cho cùng kết quả" thay cho "± 0.0000".
+2. **Bỏ bớt đặc trưng**: macro-F1 ở 33 đặc trưng và top-8, kèm Δ; liệt kê tên 8 đặc trưng.
+3. **F1 / recall từng lớp** ở 33 và top-8; tô vàng lớp yếu (F1 < 0.8) và ghi chú Backdoor chỉ có 24 dòng test.
 4. **Confusion matrix** 10×10 của model đang chạy: chuyển đổi số tuyệt đối ↔ chuẩn hóa theo hàng (recall). Hover ô →
    "Thật: A, Dự đoán: B, n = …".
-5. **Kết quả từng seed**: số vòng boosting, macro-F1 val và test; đánh dấu seed đang chạy.
-6. **Macro-F1 theo số đặc trưng k** (3 → 33, số **val**), thanh sai số là độ lệch chuẩn; đánh dấu k = 8.
-7. **Độ quan trọng đặc trưng**: cột ngang mean |SHAP| của 33 đặc trưng, kèm % gain; ghi rõ SHAP lấy từ lần huấn luyện
-   trước, gain lấy từ model đang chạy.
+5. **Cấu hình model đang chạy**: tiền xử lý, C, bộ giải, số vòng hội tụ, số dòng train.
+6. **Độ quan trọng đặc trưng**: cột ngang mean |SHAP| của 33 đặc trưng, kèm lớp có hệ số mạnh nhất và hệ số đó.
+
+Trang chỉ nói về Logistic regression, không hiện số liệu của model khác.
 
 ### Tiêu chí chấp nhận
 

@@ -20,7 +20,7 @@ def test_missing_file_fails_with_make_samples_hint(tmp_path):
 
 
 def test_missing_section_names_the_section(tmp_path):
-    with pytest.raises(DataStartupError, match="k_curve"):
+    with pytest.raises(DataStartupError, match="training"):
         load_report(_write(tmp_path / "report.json", {"meta": {}, "headline": {}}))
 
 

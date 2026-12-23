@@ -9,13 +9,13 @@ from app.services.catalog import FEATURE_NAMES
 
 
 def _client_with_model(model) -> TestClient:
-    app = create_app(Settings(_env_file=None, model_dir="models/lightgbm-33"))
+    app = create_app(Settings(_env_file=None, model_dir="models/logreg-33"))
     app.state.model = model
     return TestClient(app)
 
 
 def test_health_reports_loaded_model():
-    fake = SimpleNamespace(best_iteration=139, feature_names=list(FEATURE_NAMES))
+    fake = SimpleNamespace(n_iter=314, feature_names=list(FEATURE_NAMES))
 
     response = _client_with_model(fake).get("/api/health")
 
@@ -23,8 +23,8 @@ def test_health_reports_loaded_model():
     assert response.json() == {
         "status": "ok",
         "model_loaded": True,
-        "model": "lightgbm-33",
-        "best_iteration": 139,
+        "model": "logreg-33",
+        "n_iter": 314,
         "n_features": 33,
     }
 
@@ -53,5 +53,5 @@ def test_health_with_real_model_via_lifespan():
     assert response.status_code == 200
     body = response.json()
     assert body["model_loaded"] is True
-    assert body["best_iteration"] == 139
+    assert body["n_iter"] == 314
     assert body["n_features"] == 33

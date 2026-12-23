@@ -56,7 +56,7 @@ interface RawFlowFeatures {
   DNS_QUERY_TYPE: number; DNS_TTL_ANSWER: number; FTP_COMMAND_RET_CODE: number;
 }
 
-// Cùng 33 trường, giá trị thực đưa vào LightGBM (đã sửa lỗi nProbe)
+// Cùng 33 trường, giá trị thực đưa vào model (đã sửa lỗi nProbe)
 type ProcessedFeatures = RawFlowFeatures;
 
 // Một trường bị sửa (docs/03 mục 4.2)
@@ -91,14 +91,14 @@ interface Prediction {
 ## Endpoint
 
 ### `GET /api/health`
-`200 {"status":"ok","model_loaded":true,"model":"lightgbm-33","best_iteration":139,"n_features":33}`
+`200 {"status":"ok","model_loaded":true,"model":"logreg-33","n_iter":314,"n_features":33}`
 
 ### `GET /api/meta`
 Thông tin cho form: 33 cột (tên, kiểu, mô tả, giá trị gợi ý / miền giá trị), 10 lớp (id, tên, màu gợi ý).
 Thứ tự `features` = thứ tự cột CSV gốc (`PROTOCOL` đứng đầu).
 ```ts
 interface MetaResponse {
-  model: string; best_iteration: number;
+  model: string; n_iter: number;
   domain_source: string;          // "data/processed/dataset.parquet (train)"
   n_train_rows: number;
   features: {                     // 33 cột, thứ tự FEATURE_NAMES
@@ -148,7 +148,7 @@ Body:
 - `features`: `RawFlowFeatures` (33 trường raw). Trường thừa bị bỏ qua; **thiếu trường** → `422` liệt kê **đủ** các trường thiếu
   (`field = "features.<tên>"`, `issue = "thiếu trường bắt buộc"`). Giá trị sai (mục "Kiểm tra giá trị") → `422` liệt kê mọi trường
   sai theo thứ tự cột CSV gốc, kèm `value` đã gửi; chưa gọi model.
-- `explain` (mặc định `true`): `false` → `explanation = null`, bỏ qua TreeSHAP (nhanh hơn ~10 lần).
+- `explain` (mặc định `true`): `false` → `explanation = null`, bỏ qua SHAP.
 - `explain_class`: `null` → giải thích lớp dự đoán.
 - `top_k`: 1..33 (mặc định 8).
 - `warnings`: một dòng cho mỗi trường dạng mã có giá trị **sau khi sửa** không có trong train (vẫn trả 200).
@@ -166,7 +166,7 @@ Body:
   "explanation": { "class_name": "DDoS", "unit": "logit", "bias": 0.0, "raw_score": 0.0, "others_contribution": 0.0,
                    "top": [{ "feature": "L7_PROTO", "value": 7.178, "processed_value": 7.178, "contribution": 1.2 }] } }
 ```
-- `processed_features`: 33 đặc trưng đúng thứ tự model, là thứ thực sự đưa vào LightGBM.
+- `processed_features`: 33 đặc trưng đúng thứ tự model, là thứ thực sự đưa vào model.
 - `transforms`: các trường bị sửa, theo thứ tự đặc trưng; rỗng khi luồng không có giá trị lỗi. Ý nghĩa từng `rule` ở mục
   4.2 của [03](03-model-and-data.md).
 
@@ -248,29 +248,30 @@ Trả nguyên `report.json` (sinh bằng `make samples`, nguồn và cách kiể
 [03](03-model-and-data.md)). Số đầy đủ độ chính xác; giao diện tự làm tròn.
 ```json
 {
-  "meta": { "model": "lightgbm-33", "run": "runs/lgbm/20261222-1054_lgbm_e9da166", "deployed_seed": 0,
+  "meta": { "model": "logreg-33", "run": "runs/logreg/20261222-1051_logreg_e9da166", "deployed_seed": 0,
             "class_names": ["Benign", "..."], "n_csv_rows": 16940496, "n_train_rows": 622857,
             "n_val_rows": 207619, "n_test_rows": 207620,
-            "sources": { "lgbm_full": "runs/lgbm/20261222-1054_lgbm_e9da166", "...": "..." } },
+            "sources": { "logreg_full": "runs/logreg/20261222-1051_logreg_e9da166", "...": "..." } },
   "headline": { "n_features": 33, "n_seeds": 5,
-                "macro_f1": { "mean": 0.7682, "std": 0.0020 }, "macro_recall": { "mean": 0.7619, "std": 0.0025 },
-                "train_seconds": { "mean": 86.5, "std": 8.7 }, "infer_seconds": { "mean": 3.9, "std": 0.9 },
+                "macro_f1": { "mean": 0.5099, "std": 0 }, "macro_recall": { "mean": 0.4654, "std": 0 },
+                "train_seconds": { "mean": 16.4, "std": 0.2 }, "infer_seconds": { "mean": 0.04, "std": 0.007 },
                 "majority_macro_f1": 0.0421 },
-  "seeds": [{ "seed": 0, "best_iteration": 139, "val_macro_f1": 0.7902, "test_macro_f1": 0.7707, "deployed": true }],
+  "training": { "input_transform": "log1p", "solver": "lbfgs", "C": 10, "max_iter": 1000, "n_iter": 314,
+                "val_macro_f1": 0.5128, "test_macro_f1": 0.5099, "seeds_identical": true },
   "comparison": { "top_features": ["L7_PROTO", "..."],
-                  "rows": [{ "model": "LightGBM", "full": { "mean": 0.7682, "std": 0.0020 },
-                             "top": { "mean": 0.7482, "std": 0.0026 } }] },
+                  "rows": [{ "model": "Logistic regression", "full": { "mean": 0.5099, "std": 0 },
+                             "top": { "mean": 0.3037, "std": 0 } }] },
   "per_class": [{ "class_id": 0, "class_name": "Benign", "n_rows": 55323,
-                  "f1_full": { "mean": 0.9487, "std": 0.0005 }, "f1_top": { "mean": 0.9448, "std": 0.0007 },
-                  "recall_full": { "mean": 0.9423, "std": 0.0003 }, "recall_top": { "mean": 0.9403, "std": 0.0003 } }],
+                  "f1_full": { "mean": 0.7933, "std": 0 }, "f1_top": { "mean": 0.6316, "std": 0 },
+                  "recall_full": { "mean": 0.8032, "std": 0 }, "recall_top": { "mean": 0.5940, "std": 0 } }],
   "confusion_matrix": { "labels": ["Benign", "..."], "counts": [[0]] },
-  "k_curve": [{ "k": 8, "macro_f1": { "mean": 0.7762, "std": 0.0042 } }],
-  "shap_ranking": [{ "rank": 1, "feature": "L7_PROTO", "mean_abs_shap": 0.5029 }],
-  "gain_importance": [{ "feature": "TCP_WIN_MAX_IN", "gain_pct": 20.07 }]
+  "shap_ranking": [{ "rank": 1, "feature": "OUT_PKTS", "mean_abs_shap": 2.0424,
+                     "top_class": "MITM", "top_coefficient": -3.8752 }]
 }
 ```
-- `mean`, `std`: trung bình và độ lệch chuẩn qua các seed. `full` = 33 đặc trưng, `top` = 8 đặc trưng SHAP xếp đầu.
+- `mean`, `std`: trung bình và độ lệch chuẩn qua các seed. `full` = 33 đặc trưng, `top` = 8 đặc trưng
+  ML-project-20261 chọn chung cho mọi model.
 - `confusion_matrix`: của model đang chạy (`deployed_seed`), hàng = lớp thật, cột = lớp dự đoán.
 - `infer_seconds`: thời gian dự đoán cả tập test, do ML-project-20261 đo.
-- `k_curve` là số **val**; các chỉ số còn lại là số **test** (trừ `val_macro_f1`).
-- `shap_ranking` và `k_curve` lấy từ một lần huấn luyện trước run đang chạy ([03](03-model-and-data.md) mục 6).
+- Mọi chỉ số là số **test**, trừ `training.val_macro_f1` (val) và `shap_ranking` (train).
+- `shap_ranking`: mean |SHAP| của model đang chạy; `top_class` là lớp có |hệ số| lớn nhất ([03](03-model-and-data.md) mục 6).

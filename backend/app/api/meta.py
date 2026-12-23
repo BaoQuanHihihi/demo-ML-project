@@ -19,7 +19,7 @@ def health(request: Request) -> HealthResponse:
         status="ok",
         model_loaded=True,
         model=request.app.state.settings.resolved_model_dir.name,
-        best_iteration=model.best_iteration,
+        n_iter=model.n_iter,
         n_features=len(model.feature_names),
     )
 
@@ -28,4 +28,4 @@ def health(request: Request) -> HealthResponse:
 def meta(request: Request, model: ModelDep, domains: DomainsDep) -> MetaResponse:
     """33 đặc trưng (kiểu, mô tả, miền giá trị ở train) và 10 lớp cho form phân loại."""
     model_name = request.app.state.settings.resolved_model_dir.name
-    return build_meta(model_name, model.best_iteration, domains)
+    return build_meta(model_name, model.n_iter, domains)

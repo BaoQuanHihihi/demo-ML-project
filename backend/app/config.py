@@ -20,7 +20,7 @@ class Settings(BaseSettings):
         frozen=True,
     )
 
-    model_dir: Path = Path("models/lightgbm-33")
+    model_dir: Path = Path("models/logreg-33")
     data_dir: Path = Path("data")
     cors_origins: Annotated[list[str], NoDecode] = ["http://localhost:5173"]
     max_upload_mb: int = 20

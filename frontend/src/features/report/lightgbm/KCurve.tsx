@@ -1,8 +1,8 @@
 import { CartesianGrid, ErrorBar, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { SectionCard } from '@/components/SectionCard'
-import { roundTicks } from './axis'
-import { formatScore } from './score'
-import type { ReportResponse } from './types'
+import { roundTicks } from '../axis'
+import { formatScore } from '../score'
+import type { LightGbmReport } from './types'
 
 const CHART_HEIGHT = 320
 const Y_STEP = 0.1
@@ -18,7 +18,7 @@ const TOOLTIP_STYLE = {
 }
 
 /** Macro-F1 trên validation khi chỉ giữ k đặc trưng SHAP xếp đầu; thanh dọc là độ lệch chuẩn qua các seed. */
-export function KCurve({ report }: { readonly report: ReportResponse }) {
+export function KCurve({ report }: { readonly report: LightGbmReport }) {
   const topK = report.comparison.top_features.length
   const data = report.k_curve.map(({ k, macro_f1 }) => ({ k, mean: macro_f1.mean, std: macro_f1.std }))
   const ticks = data.map((point) => point.k)

@@ -7,7 +7,8 @@ import pandas as pd
 
 from app.services.catalog import CLASS_NAMES, CODE_FEATURES, FEATURE_NAMES, NUMERICAL_FEATURES
 from app.services.feature_domains import FeatureDomains
-from app.services.model_service import DEFAULT_TOP_K, FlowPrediction, build_explanation
+from app.services.flow_predictor import DEFAULT_TOP_K, FlowPrediction, build_explanation
+from app.services.model_service import EXPECTED_SOURCE, INPUT_TRANSFORM, MODEL_KIND
 
 PREDICTED_ID = 3  # DDoS
 SEEN_CODES = {
@@ -25,7 +26,7 @@ SEEN_CODES = {
 class FakeFlowModel:
     """Thay `ModelService`: ghi lại đặc trưng nhận được; luôn đoán DDoS (xác suất 0.91)."""
 
-    best_iteration = 139
+    n_iter = 314
     feature_names = FEATURE_NAMES
 
     def __init__(self) -> None:
@@ -50,6 +51,23 @@ class FakeFlowModel:
         probs = np.full((len(frame), len(CLASS_NAMES)), 0.01)
         probs[np.arange(len(frame)), (frame["OUT_BYTES"].to_numpy() % 10).astype(int)] = 0.91
         return probs
+
+
+def logreg_payload() -> dict:
+    """`model.json` hợp lệ với tham số ngẫu nhiên cố định (không phải model thật)."""
+    rng = np.random.default_rng(0)
+    n_features, n_classes = len(FEATURE_NAMES), len(CLASS_NAMES)
+    return {
+        "model": MODEL_KIND,
+        "source": EXPECTED_SOURCE,
+        "input_transform": INPUT_TRANSFORM,
+        "n_iter": 7,
+        "feature_names": list(FEATURE_NAMES),
+        "scaler_mean": rng.uniform(0, 5, n_features).tolist(),
+        "scaler_scale": rng.uniform(0.5, 3, n_features).tolist(),
+        "coef": rng.normal(size=(n_classes, n_features)).tolist(),
+        "intercept": rng.normal(size=n_classes).tolist(),
+    }
 
 
 def fake_domains() -> FeatureDomains:

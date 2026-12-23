@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
 """Sinh backend/data/ từ ML-project-20261 (chỉ đọc): mẫu test, miền giá trị, report.json và 2 CSV mẫu.
 
-Chạy: `make samples` (= `cd backend && uv run python ../scripts/export_samples.py`). Cần model đã copy vào
-backend/models/lightgbm-33/ (hoặc MODEL_DIR / --model-dir) và CSV gốc trong ML-project-20261/data/raw/.
+Chạy: `make samples` (= `cd backend && uv run python ../scripts/export_samples.py`). Cần model ở
+backend/models/logreg-33/ (từ `make model`; hoặc MODEL_DIR / --model-dir) và CSV gốc của ML-project-20261.
 Trước khi ghi, script tự kiểm tra: số dòng mỗi phép sửa trên toàn CSV, giá trị đã sửa của mọi dòng test và
 confusion matrix của model đều phải trùng số của ML-project-20261 (docs/03 mục 5). Lệch → không ghi file.
 Mã thoát: 0 thành công · 1 số liệu không khớp · 2 thiếu/sai đầu vào.
 """
 
 import argparse
+import json
 import sys
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -24,16 +25,26 @@ import pandas as pd  # noqa: E402
 
 from app.config import Settings  # noqa: E402
 from app.services.catalog import CLASS_NAMES, FEATURE_NAMES  # noqa: E402
-from app.services.model_service import ModelService, ModelStartupError, load_model  # noqa: E402
+from app.services.flow_predictor import ModelStartupError  # noqa: E402
+from app.services.model_service import MODEL_FILENAME, ModelService, load_model  # noqa: E402
 from export_lib import checks  # noqa: E402
 from export_lib.constants import DEPLOYED_SEED, SEED  # noqa: E402
 from export_lib.domains import build_feature_domains  # noqa: E402
 from export_lib.frames import build_test_samples  # noqa: E402
 from export_lib.raw_rows import ATTACK_COLUMN, RawScan, row_keys, scan_raw_csv  # noqa: E402
-from export_lib.report import assemble_report, confusion_matrix  # noqa: E402
+from export_lib.report import (  # noqa: E402
+    assemble_report,
+    balanced_mean_abs_shap,
+    confusion_matrix,
+    f1_recall,
+    shap_ranking,
+    training_info,
+)
 from export_lib.samples import sample_frames  # noqa: E402
-from export_lib.sources import LGBM_FULL, RUNS, MLProjectSources  # noqa: E402
+from export_lib.sources import LOGREG_FULL, RUNS, MLProjectSources  # noqa: E402
 from export_lib.writers import format_size, write_csv, write_json, write_parquet  # noqa: E402
+
+SHAP_CHUNK_ROWS = 50_000  # SHAP của một lô: 50.000 × 10 × 34 số float64 ≈ 136 MB
 
 EXIT_OK, EXIT_INCONSISTENT, EXIT_BAD_INPUT = 0, 1, 2
 ML_PROJECT_NAME = "ML-project-20261"
@@ -76,24 +87,33 @@ def export(ml_project: Path, model_dir: Path, out_dir: Path) -> list[Path]:
     sources.ensure_exists()
     model = ModelService(load_model(model_dir))
     runs = {key: sources.load_run(key) for key in RUNS}
-    raw_labels = list(runs[LGBM_FULL]["metrics"]["summary"]["recall"])
+    raw_labels = list(runs[LOGREG_FULL]["metrics"]["summary"]["recall"])
     checks.raise_if_any([*checks.class_name_problems(raw_labels), *checks.metric_problems(runs)])
 
     dataset = sources.load_dataset()
     test = dataset[dataset["fold"] == "test"].reset_index(drop=True)
-    target = test[ATTACK_COLUMN].map({name: i for i, name in enumerate(raw_labels)}).to_numpy(dtype=np.int64)
+    target = _class_ids(test, raw_labels)
 
     _progress(f"Dự đoán {len(test):,} dòng test bằng {model_dir.name}")
     pred = model.predict_proba(test[list(FEATURE_NAMES)]).argmax(axis=1)
     counts = confusion_matrix(target, pred, len(raw_labels))
-    deployed = runs[LGBM_FULL]["metrics"]["per_seed"][str(DEPLOYED_SEED)]
+    deployed = runs[LOGREG_FULL]["metrics"]["per_seed"][str(DEPLOYED_SEED)]
     checks.raise_if_any(checks.confusion_problems(counts, deployed["confusion_matrix"]))
     _progress(f"Confusion matrix trùng metrics.json (seed {DEPLOYED_SEED})")
 
     scan = _find_raw_rows(sources, test, target)
     test_samples = build_test_samples(test["row_id"].to_numpy(), target, scan, pred)
     samples = sample_frames(test_samples, raw_labels, SEED)
-    report = _build_report(sources, runs, model_dir.name)
+    train = dataset[dataset["fold"] == "train"]
+    val = dataset[dataset["fold"] == "val"]
+    training = training_info(
+        json.loads((model_dir / MODEL_FILENAME).read_text(encoding="utf-8")),
+        runs[LOGREG_FULL],
+        _macro_f1(model, val, raw_labels),
+        DEPLOYED_SEED,
+    )
+    ranking = _rank_features(model, train, raw_labels)
+    report = _build_report(sources, runs, training, ranking, model_dir.name)
     checks.raise_if_any(
         [
             *checks.feature_set_problems(report),
@@ -105,7 +125,6 @@ def export(ml_project: Path, model_dir: Path, out_dir: Path) -> list[Path]:
         ]
     )
 
-    train = dataset[dataset["fold"] == "train"]
     outputs: dict[str, Any] = {
         "test_samples.parquet": test_samples,
         "feature_domains.json": build_feature_domains(train, f"{sources.relative('dataset')} (train)"),
@@ -129,20 +148,45 @@ def _find_raw_rows(sources: MLProjectSources, test: pd.DataFrame, target: np.nda
     return scan
 
 
+def _class_ids(rows: pd.DataFrame, raw_labels: Sequence[str]) -> np.ndarray:
+    return rows[ATTACK_COLUMN].map({name: i for i, name in enumerate(raw_labels)}).to_numpy(dtype=np.int64)
+
+
+def _macro_f1(model: ModelService, rows: pd.DataFrame, raw_labels: Sequence[str]) -> float:
+    pred = model.predict_proba(rows).argmax(axis=1)
+    return float(f1_recall(confusion_matrix(_class_ids(rows, raw_labels), pred, len(raw_labels)))[0].mean())
+
+
+def _rank_features(
+    model: ModelService, train: pd.DataFrame, raw_labels: Sequence[str]
+) -> list[dict[str, Any]]:
+    _progress(f"Tính SHAP toàn cục trên {len(train):,} dòng train")
+    target = _class_ids(train, raw_labels)
+
+    def chunks() -> Iterator[tuple[np.ndarray, np.ndarray]]:
+        for start in range(0, len(train), SHAP_CHUNK_ROWS):
+            part = slice(start, start + SHAP_CHUNK_ROWS)
+            yield target[part], model.contributions(train.iloc[part])[:, :, :-1]
+
+    return shap_ranking(balanced_mean_abs_shap(chunks()), model.coefficients, FEATURE_NAMES, CLASS_NAMES)
+
+
 def _build_report(
-    sources: MLProjectSources, runs: dict[str, dict[str, Any]], model_name: str
+    sources: MLProjectSources,
+    runs: dict[str, dict[str, Any]],
+    training: dict[str, Any],
+    ranking: list[dict[str, Any]],
+    model_name: str,
 ) -> dict[str, Any]:
-    keys = (*RUNS, "prepare_summary", "k_curve", "shap_ranking")
     return assemble_report(
         runs=runs,
-        seed_summaries=sources.load_seed_summaries(LGBM_FULL),
+        training=training,
+        ranking=ranking,
         prepare_summary=sources.load_json("prepare_summary"),
-        k_curve_table=pd.read_csv(sources.path("k_curve")),
-        shap_table=pd.read_csv(sources.path("shap_ranking")),
         class_names=CLASS_NAMES,
         deployed_seed=DEPLOYED_SEED,
         model_name=model_name,
-        sources={key: sources.relative(key) for key in keys},
+        sources={key: sources.relative(key) for key in (*RUNS, "prepare_summary")},
     )
 
 

@@ -81,8 +81,8 @@ const NUMERICAL = [
 export const CODE_NAMES: readonly string[] = Object.keys(CODE_VALUES)
 
 export const META: MetaResponse = {
-  model: 'lightgbm-33',
-  best_iteration: 139,
+  model: 'logreg-33',
+  n_iter: 314,
   domain_source: 'data/processed/dataset.parquet (train)',
   n_train_rows: 622857,
   features: [

@@ -97,17 +97,11 @@ def metric_problems(runs: Mapping[str, Mapping[str, Any]]) -> list[str]:
 
 
 def feature_set_problems(report: Mapping[str, Any]) -> list[str]:
-    """SHAP và gain phải nói về đúng 33 đặc trưng; bộ top-k phải là các hạng đầu của SHAP."""
+    """Bảng SHAP phải nói về đúng 33 đặc trưng; bộ top-k phải nằm trong 33 đặc trưng đó."""
     ranked = [row["feature"] for row in report["shap_ranking"]]
-    problems = [
-        f"{name}: tập đặc trưng khác model"
-        for name in ("shap_ranking", "gain_importance")
-        if sorted(row["feature"] for row in report[name]) != sorted(FEATURE_NAMES)
-    ]
-    top = report["comparison"]["top_features"]
-    if sorted(top) != sorted(ranked[: len(top)]):
-        problems.append(f"bộ top-{len(top)} không phải {len(top)} hạng đầu TreeSHAP")
-    return problems
+    problems = [] if sorted(ranked) == sorted(FEATURE_NAMES) else ["shap_ranking: tập đặc trưng khác model"]
+    unknown = sorted(set(report["comparison"]["top_features"]) - set(FEATURE_NAMES))
+    return problems + ([f"bộ top-k có đặc trưng lạ: {unknown}"] if unknown else [])
 
 
 def sample_file_problems(name: str, frame: pd.DataFrame, test_samples: pd.DataFrame) -> list[str]:

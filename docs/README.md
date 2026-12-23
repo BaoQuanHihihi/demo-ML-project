@@ -21,7 +21,7 @@ cho khớp, không để lệch.
 | **Dòng test** | Một dòng sau khi ML-project-20261 bỏ trùng theo 33 đặc trưng + nhãn; `flow_count` = số luồng của CSV gốc trùng với nó |
 | **Macro-F1** | Trung bình F1 của 10 lớp, mỗi lớp trọng số như nhau; là chỉ số chính của đồ án |
 | **Seed** | Mỗi cấu hình được huấn luyện 5 lần với seed 0–4; bảng kết quả ghi trung bình ± độ lệch chuẩn |
-| **Top-8** | 8 đặc trưng đứng đầu bảng xếp hạng TreeSHAP; ML-project-20261 huấn luyện lại cả 4 model với riêng 8 đặc trưng này |
+| **Top-8** | 8 đặc trưng ML-project-20261 chọn theo TreeSHAP của LightGBM; Logistic regression được huấn luyện lại với riêng 8 đặc trưng này |
 | **Sửa lỗi nProbe** | 5 phép sửa các giá trị công cụ xuất NetFlow ghi sai (tràn số, rác bộ nhớ), áp trước khi huấn luyện và trước khi dự đoán |
-| **SHAP contribution** | Đóng góp của một đặc trưng vào raw score (logit) của một lớp, từ `pred_contrib=True` |
+| **SHAP contribution** | Đóng góp của một đặc trưng vào raw score (logit) của một lớp, bằng hệ số × giá trị đã chuẩn hóa |
 | **ML-project-20261** | Repo nghiên cứu chứa pipeline, các lần huấn luyện và dữ liệu đã xử lý |

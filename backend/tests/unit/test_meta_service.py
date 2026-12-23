@@ -9,7 +9,7 @@ from tests.fakes import fake_domains
 
 @pytest.fixture(scope="module")
 def meta():
-    return build_meta("lightgbm-33", 139, fake_domains())
+    return build_meta("logreg-33", 314, fake_domains())
 
 
 @pytest.fixture(scope="module")

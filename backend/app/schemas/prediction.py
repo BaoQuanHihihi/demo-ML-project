@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from app.schemas.common import ClassName
 from app.schemas.flow import ProcessedFeatures, RawFlowFeatures
 from app.services.catalog import FEATURE_NAMES
-from app.services.model_service import DEFAULT_TOP_K
+from app.services.flow_predictor import DEFAULT_TOP_K
 from app.services.repair import RepairRule
 
 

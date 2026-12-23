@@ -9,13 +9,11 @@ from app.services.data_files import require_file, require_keys
 REPORT_SECTIONS = (
     "meta",
     "headline",
-    "seeds",
+    "training",
     "comparison",
     "per_class",
     "confusion_matrix",
-    "k_curve",
     "shap_ranking",
-    "gain_importance",
 )
 
 

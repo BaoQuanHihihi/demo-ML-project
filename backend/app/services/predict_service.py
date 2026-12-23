@@ -14,7 +14,8 @@ from app.schemas.prediction import (
 )
 from app.services.catalog import BENIGN_CLASS, CLASS_NAMES
 from app.services.feature_domains import FeatureDomains
-from app.services.model_service import Explanation, ModelService
+from app.services.flow_predictor import Explanation
+from app.services.model_service import ModelService
 from app.services.raw_netflow import RawConversion, Transform, convert_raw
 
 

@@ -3,7 +3,7 @@ import { DataTable } from '@/components/DataTable'
 import { SectionCard } from '@/components/SectionCard'
 import { formatNumber } from '@/features/predict/format'
 import { cn } from '@/lib/utils'
-import { formatScore } from './score'
+import { formatScore, isConstant } from './score'
 import type { MeanStd, PerClassMetrics, ReportResponse } from './types'
 
 const TITLE = 'F1 và recall từng lớp'
@@ -14,8 +14,10 @@ function ScoreCell({ score, flagWeak = false }: { readonly score: MeanStd; reado
   const weak = flagWeak && score.mean < WEAK_F1
   return (
     <td className={cn('py-2 text-right', weak && 'bg-warning-surface text-warning')}>
-      <span className={cn(weak && 'font-semibold')}>{formatScore(score.mean)}</span>{' '}
-      <span className={cn('text-sm', !weak && 'text-muted-foreground')}>± {formatScore(score.std)}</span>
+      <span className={cn(weak && 'font-semibold')}>{formatScore(score.mean)}</span>
+      {!isConstant(score) && (
+        <span className={cn('ml-1 text-sm', !weak && 'text-muted-foreground')}>± {formatScore(score.std)}</span>
+      )}
       {weak && <span className="sr-only"> (dưới {WEAK_F1})</span>}
     </td>
   )
@@ -34,17 +36,17 @@ function Row({ item }: { readonly item: PerClassMetrics }) {
   )
 }
 
-/** F1 / recall từng lớp của LightGBM ở đủ đặc trưng và top-k; F1 < 0.8 được tô cảnh báo. */
+/** F1 / recall từng lớp của Logistic regression ở đủ đặc trưng và top-k; F1 < 0.8 được tô cảnh báo. */
 export function PerClassTable({ report }: { readonly report: ReportResponse }) {
   const full = `${report.headline.n_features}`
   const top = `top-${report.comparison.top_features.length}`
   const rarest = report.per_class.find((item) => item.class_name === RAREST_CLASS)
-  const weakNote = `Trung bình ± độ lệch chuẩn qua ${report.headline.n_seeds} seed. Ô tô vàng: F1 < ${WEAK_F1}.`
+  const weakNote = `Trung bình qua ${report.headline.n_seeds} seed. Ô tô vàng: F1 < ${WEAK_F1}.`
   const rareNote = rarest
     ? ` ${rarest.class_name} chỉ có ${formatNumber(rarest.n_rows)} dòng trong tập test nên điểm của lớp này dao động mạnh.`
     : ''
   return (
-    <SectionCard title={`${TITLE} (LightGBM)`} note={weakNote + rareNote}>
+    <SectionCard title={`${TITLE} (Logistic regression)`} note={weakNote + rareNote}>
       <DataTable
         label={TITLE}
         head={

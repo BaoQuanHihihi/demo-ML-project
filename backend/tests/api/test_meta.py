@@ -17,7 +17,7 @@ def test_meta_describes_33_features_and_10_classes(real_client):
 
     assert response.status_code == 200
     body = response.json()
-    assert (body["model"], body["best_iteration"]) == ("lightgbm-33", 139)
+    assert (body["model"], body["n_iter"]) == ("logreg-33", 314)
     assert body["n_train_rows"] == 622_857
 
     assert [f["name"] for f in body["features"]] == list(FEATURE_NAMES)

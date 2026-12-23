@@ -1,10 +1,9 @@
-"""Suy luận + TreeSHAP của model_service (AC1.2, AC1.3; docs/03-model-and-data.md mục 7).
+"""Suy luận + SHAP tuyến tính của model_service (AC1.2, AC1.3; docs/03-model-and-data.md mục 7).
 
-Phần đầu dùng booster giả (không cần model); phần `@pytest.mark.model` đối chiếu với model thật.
+Phần đầu dùng model nhỏ tự đặt tham số; phần `@pytest.mark.model` đối chiếu với model thật.
 """
 
 import json
-import threading
 
 import numpy as np
 import pandas as pd
@@ -12,205 +11,89 @@ import pytest
 from sklearn.metrics import confusion_matrix
 
 from app.services.catalog import CLASS_NAMES, FEATURE_NAMES
-from app.services.model_service import (
-    Explanation,
-    ModelService,
-    build_explanation,
-    softmax,
-)
+from app.services.flow_predictor import Explanation, softmax
+from app.services.model_service import EXPECTED_SOURCE, MODEL_FILENAME, ModelService, load_model
+from export_lib.logreg_model import load_pipeline
+from tests.fakes import logreg_payload
 
 N_FEATURES = len(FEATURE_NAMES)
 N_CLASSES = len(CLASS_NAMES)
 TOL = 1e-6
 
 
-# ---------------------------------------------------------------- hàm thuần
-
-
-def test_softmax_rows_sum_to_one_and_match_definition():
-    raw = np.array([[1.0, 2.0, 3.0], [0.0, 0.0, 0.0]])
-
-    proba = softmax(raw)
-
-    expected = np.exp(raw[0]) / np.exp(raw[0]).sum()
-    np.testing.assert_allclose(proba[0], expected)
-    np.testing.assert_allclose(proba[1], [1 / 3] * 3)
-    np.testing.assert_allclose(proba.sum(axis=1), 1.0)
-
-
-def test_softmax_is_stable_for_large_logits():
-    proba = softmax(np.array([[1000.0, 1001.0]]))
-
-    assert np.all(np.isfinite(proba))
-    np.testing.assert_allclose(proba.sum(), 1.0)
-
-
-def _contrib_row() -> np.ndarray:
-    """33 đóng góp + bias; |đóng góp| khác nhau rõ ràng để thứ tự xác định."""
-    contributions = np.array([(-1) ** i * (i + 1) * 0.1 for i in range(N_FEATURES)])
-    return np.append(contributions, -0.5)
-
-
-def test_build_explanation_sorts_top_k_by_absolute_contribution():
-    row = _contrib_row()
-    values = [float(i * 10) for i in range(N_FEATURES)]
-
-    explanation = build_explanation(row, values, FEATURE_NAMES, class_id=3, top_k=3)
-
-    assert isinstance(explanation, Explanation)
-    assert explanation.class_id == 3
-    assert [c.feature for c in explanation.top] == [FEATURE_NAMES[32], FEATURE_NAMES[31], FEATURE_NAMES[30]]
-    assert [c.value for c in explanation.top] == [320.0, 310.0, 300.0]
-    assert explanation.top[0].contribution == pytest.approx(3.3)
-    assert explanation.top[1].contribution == pytest.approx(-3.2)
-
-
-def test_build_explanation_bias_others_and_raw_score_are_consistent():
-    row = _contrib_row()
-
-    explanation = build_explanation(row, [0.0] * N_FEATURES, FEATURE_NAMES, class_id=0, top_k=8)
-
-    top_sum = sum(c.contribution for c in explanation.top)
-    assert explanation.bias == pytest.approx(-0.5)
-    assert explanation.others_contribution == pytest.approx(row[:N_FEATURES].sum() - top_sum)
-    assert explanation.raw_score == pytest.approx(row.sum())
-    assert explanation.bias + top_sum + explanation.others_contribution == pytest.approx(
-        explanation.raw_score
-    )
-
-
-def test_build_explanation_with_all_features_has_no_others():
-    explanation = build_explanation(
-        _contrib_row(), [0.0] * N_FEATURES, FEATURE_NAMES, class_id=0, top_k=N_FEATURES
-    )
-
-    assert len(explanation.top) == N_FEATURES
-    assert explanation.others_contribution == 0.0
-
-
-def test_build_explanation_breaks_ties_by_feature_order():
-    row = np.append(np.full(N_FEATURES, 0.25), 0.0)
-
-    explanation = build_explanation(row, [0.0] * N_FEATURES, FEATURE_NAMES, class_id=0, top_k=2)
-
-    assert [c.feature for c in explanation.top] == list(FEATURE_NAMES[:2])
-
-
-@pytest.mark.parametrize("top_k", [0, N_FEATURES + 1])
-def test_build_explanation_rejects_out_of_range_top_k(top_k):
-    with pytest.raises(ValueError, match="top_k"):
-        build_explanation(_contrib_row(), [0.0] * N_FEATURES, FEATURE_NAMES, class_id=0, top_k=top_k)
-
-
-# ---------------------------------------------------------- booster giả
-
-RAW = np.linspace(-2.0, 2.5, N_CLASSES)  # lớp 9 (Ransomware) có raw lớn nhất
-
-
-class FakeBooster:
-    """Ghi lại mọi lần gọi để kiểm tra đầu vào và khóa."""
-
-    def __init__(self):
-        self.calls: list[dict] = []
-        self.lock_probe = lambda: False
-
-    def feature_name(self):
-        return list(FEATURE_NAMES)
-
-    def current_iteration(self):
-        return 139
-
-    def predict(self, X, raw_score=False, pred_contrib=False):
-        self.calls.append({"X": X, "pred_contrib": pred_contrib, "locked": self.lock_probe()})
-        n = len(X)
-        if pred_contrib:
-            per_class = np.zeros((N_CLASSES, N_FEATURES + 1))
-            per_class[:, 0] = RAW - 0.1
-            per_class[:, -1] = 0.1
-            return np.tile(per_class.reshape(-1), (n, 1))
-        raw = np.tile(RAW, (n, 1))
-        return raw if raw_score else softmax(raw)
+# ------------------------------------------------------- model tự đặt tham số
 
 
 @pytest.fixture
-def fake_service():
-    booster = FakeBooster()
-    service = ModelService(booster)
-    booster.lock_probe = service._lock.locked
-    return service, booster
+def service(tmp_path) -> ModelService:
+    (tmp_path / MODEL_FILENAME).write_text(json.dumps(logreg_payload()), encoding="utf-8")
+    return ModelService(load_model(tmp_path))
 
 
 def _features(**overrides) -> dict[str, float]:
     return {name: overrides.get(name, 1.0) for name in FEATURE_NAMES}
 
 
-def test_service_exposes_model_identity(fake_service):
-    service, _ = fake_service
-
-    assert service.best_iteration == 139
+def test_service_exposes_model_identity(service):
+    assert service.n_iter == logreg_payload()["n_iter"]
     assert service.feature_names == FEATURE_NAMES
-    assert isinstance(service._lock, type(threading.Lock()))
+    assert service.coefficients.shape == (N_CLASSES, N_FEATURES)
 
 
-def test_every_booster_call_gets_float64_in_model_order_under_lock(fake_service):
-    service, booster = fake_service
+def test_scores_follow_log1p_scaling_and_coefficients(service):
+    payload = logreg_payload()
+    values = np.arange(N_FEATURES, dtype=float)
+    shuffled = dict(reversed(dict(zip(FEATURE_NAMES, values.tolist(), strict=True)).items()))
 
-    values = {name: float(i) for i, name in enumerate(FEATURE_NAMES)}
-    shuffled = dict(reversed(values.items()))
-    service.predict_flow(shuffled, explain=True)
-    service.raw_scores(pd.DataFrame([shuffled]))
+    raw = service.raw_scores(pd.DataFrame([shuffled]))[0]
 
-    assert booster.calls, "booster.predict phải được gọi"
-    for call in booster.calls:
-        assert call["X"].dtype == np.float64
-        assert call["X"].tolist() == [list(values.values())]
-    assert all(call["locked"] for call in booster.calls)
-    assert not service._lock.locked()
+    scaled = (np.log1p(values) - payload["scaler_mean"]) / payload["scaler_scale"]
+    expected = [np.dot(c, scaled) + b for c, b in zip(payload["coef"], payload["intercept"], strict=True)]
+    np.testing.assert_allclose(raw, expected)
+    np.testing.assert_allclose(service.predict_proba(pd.DataFrame([shuffled]))[0], softmax(raw))
 
 
-def test_predict_flow_explains_predicted_class_by_default(fake_service):
-    service, _ = fake_service
+def test_an_average_flow_has_no_contributions_only_bias(service):
+    average = np.expm1(logreg_payload()["scaler_mean"])
 
+    contrib = service.contributions(pd.DataFrame([average], columns=list(FEATURE_NAMES)))[0]
+
+    np.testing.assert_allclose(contrib[:, :N_FEATURES], 0.0, atol=1e-12)
+    np.testing.assert_allclose(contrib[:, N_FEATURES], logreg_payload()["intercept"])
+
+
+def test_predict_flow_explains_predicted_class_by_default(service):
     result = service.predict_flow(_features(), explain=True)
 
-    assert result.predicted_id == N_CLASSES - 1
-    np.testing.assert_allclose(result.probabilities, softmax(RAW[None, :])[0])
-    assert result.explanation is not None
-    assert result.explanation.class_id == N_CLASSES - 1
-    assert result.explanation.raw_score == pytest.approx(RAW[-1])
+    raw = service.raw_scores(pd.DataFrame([_features()]))[0]
+    assert result.explanation.class_id == result.predicted_id == int(np.argmax(raw))
+    assert result.explanation.raw_score == pytest.approx(raw.max())
 
 
-def test_predict_flow_explains_requested_class(fake_service):
-    service, _ = fake_service
-
+def test_predict_flow_explains_requested_class(service):
     result = service.predict_flow(_features(), explain=True, explain_class=2, top_k=1)
 
     assert result.explanation.class_id == 2
-    assert result.explanation.raw_score == pytest.approx(RAW[2])
+    assert result.explanation.raw_score == pytest.approx(
+        service.raw_scores(pd.DataFrame([_features()]))[0, 2]
+    )
     assert len(result.explanation.top) == 1
 
 
-def test_predict_flow_without_explain_skips_tree_shap(fake_service):
-    service, booster = fake_service
+def test_predict_flow_without_explain_skips_contributions(service, monkeypatch):
+    monkeypatch.setattr(service, "contributions", lambda _frame: pytest.fail("không được tính SHAP"))
 
-    result = service.predict_flow(_features(), explain=False)
-
-    assert result.explanation is None
-    assert not any(call["pred_contrib"] for call in booster.calls)
+    assert service.predict_flow(_features(), explain=False).explanation is None
 
 
-def test_predict_flow_reports_the_input_values(fake_service):
-    service, _ = fake_service
-
+def test_predict_flow_reports_the_input_values(service):
     result = service.predict_flow(_features(IN_BYTES=0.1), explain=True, top_k=N_FEATURES)
 
     by_feature = {c.feature: c.value for c in result.explanation.top}
     assert by_feature["IN_BYTES"] == 0.1
 
 
-def test_predict_flow_rejects_unknown_explain_class(fake_service):
-    service, _ = fake_service
-
+def test_predict_flow_rejects_unknown_explain_class(service):
     with pytest.raises(ValueError, match="explain_class"):
         service.predict_flow(_features(), explain=True, explain_class=N_CLASSES)
 
@@ -228,10 +111,17 @@ def stratified_rows(repaired_frame) -> pd.DataFrame:
 
 
 @pytest.mark.model
-def test_probabilities_match_the_booster_on_a_plain_dataframe(real_service, real_booster, stratified_rows):
+def test_probabilities_match_the_original_sklearn_pipeline(real_service, stratified_rows, ml_project):
+    """Đối chiếu với đúng scaler và bộ phân lớp trong model.joblib của ML-project-20261."""
+    path = ml_project / EXPECTED_SOURCE / "model.joblib"
+    if not path.is_file():
+        pytest.skip("không có thư mục runs/ của ML-project-20261")
+    steps = load_pipeline(path).named_steps
+    logged = np.log1p(stratified_rows[list(FEATURE_NAMES)].astype(float))
+
     proba = real_service.predict_proba(stratified_rows)
 
-    expected = real_booster.predict(stratified_rows[list(FEATURE_NAMES)])  # như ML-project-20261 gọi
+    expected = steps["clf"].predict_proba(steps["scaler"].transform(logged))
     assert proba.shape == (len(stratified_rows), N_CLASSES)
     np.testing.assert_allclose(proba, expected, rtol=0, atol=TOL)
     np.testing.assert_allclose(proba.sum(axis=1), 1.0, rtol=0, atol=TOL)

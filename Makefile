@@ -1,6 +1,6 @@
-.PHONY: dev backend frontend test samples types check-model
+.PHONY: dev backend frontend test model samples types check-model
 
-MODEL_FILE := backend/models/lightgbm-33/model.txt
+MODEL_FILE := backend/models/logreg-33/model.json
 
 check-model:
 	@test -f $(MODEL_FILE) || (echo "Thiếu $(MODEL_FILE) — xem backend/models/README.md"; exit 1)
@@ -22,6 +22,10 @@ dev: check-model
 test:
 	cd backend && uv run pytest
 	cd frontend && pnpm test
+
+# Xuất model Logistic regression từ ML-project-20261 (chỉ đọc) thành $(MODEL_FILE)
+model:
+	cd backend && PYTHONDONTWRITEBYTECODE=1 uv run python ../scripts/export_logreg.py $(if $(ML_PROJECT),--ml-project "$(abspath $(ML_PROJECT))")
 
 # Xuất dữ liệu mẫu + số liệu báo cáo từ ML-project-20261 (chỉ đọc) vào backend/data/
 # (project ở chỗ khác: `make samples ML_PROJECT=/đường/dẫn/ML-project-20261`)

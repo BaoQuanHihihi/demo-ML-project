@@ -58,7 +58,7 @@ def _processed(name: str):
 
 
 class ProcessedFeatures(BaseModel):
-    """33 giá trị thực sự đưa vào LightGBM, sau 5 phép sửa nProbe, đúng thứ tự model."""
+    """33 giá trị thực sự đưa vào model, sau 5 phép sửa nProbe, đúng thứ tự model."""
 
     PROTOCOL: int = _processed("PROTOCOL")
     L7_PROTO: float = _processed("L7_PROTO")

@@ -28,7 +28,7 @@ function ModelStatus() {
         <span className="text-sm text-muted-foreground">
           {backendDown
             ? 'Không kết nối được backend (:8000). Chạy `make dev`.'
-            : 'Copy model theo hướng dẫn trong backend/models/README.md'}
+            : 'Tạo model theo hướng dẫn trong backend/models/README.md'}
         </span>
       )}
     </div>

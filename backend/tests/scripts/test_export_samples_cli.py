@@ -32,26 +32,26 @@ class TestSources:
         with pytest.raises(FileNotFoundError) as info:
             MLProjectSources(tmp_path).ensure_exists()
 
-        for name in ("NF-ToN-IoT-v2.csv", "dataset.parquet", "k_curve.csv", RUNS["mlp_top"]):
+        for name in ("NF-ToN-IoT-v2.csv", "dataset.parquet", "prepare_summary.json", RUNS["logreg_top"]):
             assert name in str(info.value)
 
     def test_sources_are_written_relative_to_the_project(self, tmp_path):
         sources = MLProjectSources(tmp_path)
 
         assert sources.relative("dataset") == "data/processed/dataset.parquet"
-        assert sources.relative("lgbm_full") == RUNS["lgbm_full"]
+        assert sources.relative("logreg_full") == RUNS["logreg_full"]
 
     def test_finished_test_run_is_loaded(self, tmp_path):
-        self._write_run(tmp_path, "rf_full")
+        self._write_run(tmp_path, "logreg_full")
 
-        assert MLProjectSources(tmp_path).load_run("rf_full")["metrics"] == {"evaluated_on": "test"}
+        assert MLProjectSources(tmp_path).load_run("logreg_full")["metrics"] == {"evaluated_on": "test"}
 
     @pytest.mark.parametrize("bad", [{"status": "running"}, {"evaluated_on": "val"}])
     def test_unfinished_or_validation_runs_are_refused(self, tmp_path, bad):
-        self._write_run(tmp_path, "rf_full", **bad)
+        self._write_run(tmp_path, "logreg_full", **bad)
 
         with pytest.raises(ValueError, match="chưa hoàn tất"):
-            MLProjectSources(tmp_path).load_run("rf_full")
+            MLProjectSources(tmp_path).load_run("logreg_full")
 
 
 class TestMain:

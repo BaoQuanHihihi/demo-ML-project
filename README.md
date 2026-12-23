@@ -1,15 +1,15 @@
 # demo-ML-project — Web demo phân loại tấn công mạng IoT
 
-Web demo cho đồ án **phân loại 10 lớp lưu lượng NetFlow** trên bộ dữ liệu **NF-ToN-IoT-v2**. Mô hình là **LightGBM dùng đủ 33 đặc
-trưng**, huấn luyện ở repo [**ML-project-20261**](https://github.com/BaoQuanHihihi/ML-project-20261).
+Web demo cho đồ án **phân loại 10 lớp lưu lượng NetFlow** trên bộ dữ liệu **NF-ToN-IoT-v2**. Mô hình là **Logistic regression dùng đủ
+33 đặc trưng**, huấn luyện ở repo [**ML-project-20261**](https://github.com/BaoQuanHihihi/ML-project-20261).
 
 Tính năng (ứng với 4 mục trên thanh bên):
 
 - **Mẫu đơn lẻ**: nhập một luồng NetFlow gốc (hoặc lấy mẫu từ tập test) → lớp dự đoán, xác suất 10 lớp, các
-  giá trị nProbe ghi sai đã được sửa, giải thích TreeSHAP cục bộ.
+  giá trị nProbe ghi sai đã được sửa, giải thích SHAP cục bộ.
 - **Phân tích hàng loạt**: tải CSV NetFlow lên → bảng dự đoán, phân bố lớp, chỉ số nếu file có nhãn; lọc theo lớp, xem SHAP từng dòng, tải kết quả CSV.
 - **Giám sát**: phát lại luồng của tập test ở 1–50 luồng/giây, model dự đoán thật; số đếm, biểu đồ 60 giây và danh sách cảnh báo (bấm để xem SHAP).
-- **Kết quả**: chỉ số trên tập test qua 5 seed, so sánh 4 model ở 33 và 8 đặc trưng, F1 từng lớp, confusion matrix.
+- **Kết quả**: chỉ số của Logistic regression trên tập test, 33 so với 8 đặc trưng, F1 từng lớp, confusion matrix, hệ số.
 
 Đặc tả chi tiết: [`docs/`](docs/README.md).
 
@@ -17,7 +17,7 @@ Tính năng (ứng với 4 mục trên thanh bên):
 
 | Phần | Công nghệ |
 |---|---|
-| Backend | Python 3.14, FastAPI, LightGBM 4.7, pandas, quản lý bằng `uv` |
+| Backend | Python 3.14, FastAPI, numpy, pandas, quản lý bằng `uv` |
 | Frontend | React 19, TypeScript, Vite 8, Tailwind CSS v4, shadcn/ui, quản lý bằng `pnpm` |
 
 ## 1. Yêu cầu hệ thống
@@ -33,29 +33,18 @@ Tính năng (ứng với 4 mục trên thanh bên):
 
 ## 2. Chuẩn bị model
 
-Model **không có trên GitHub**. Tải từ [thư mục Google Drive](https://drive.google.com/drive/folders/1c43tT1wDRc09fJZBOnR5h750y_vuO0HW):
+Model **không có trên GitHub**. Tạo từ ML-project-20261 (cần có thư mục `runs/`, đặt cạnh repo này hoặc trong
+`../myGithub/`):
 
 ```bash
-# chạy từ gốc repo demo-ML-project
-DEST=backend/models/lightgbm-33
-URL="https://drive.usercontent.google.com/download?export=download&confirm=t&id="
-mkdir -p $DEST
-curl -fL -o $DEST/model.txt "${URL}1ZXlnu-7rxfCdmXjBCqMxp95K8Lck7dQD"
-curl -fL -o $DEST/training_summary.json "${URL}1VFtj926A3D92Xp50W5ZREi4uD6qcPAvt"
+make model        # ghi backend/models/logreg-33/model.json (~12 KB)
 ```
 
-Hoặc mở link, tải hai file trong `lightgbm-33/` rồi đặt vào `backend/models/lightgbm-33/`.
+Không có ML-project-20261 thì chép `model.json` từ máy đã tạo vào `backend/models/logreg-33/`. Khi đã có file này, chạy
+web **không cần** ML-project-20261: phép sửa dữ liệu nằm trong backend, dữ liệu mẫu và số liệu trang Kết quả có sẵn
+trong `backend/data/`.
 
-Kết quả:
-
-```
-backend/models/lightgbm-33/
-├── model.txt                # BẮT BUỘC (~30 MB)
-└── training_summary.json    # để đối chiếu, backend không đọc
-```
-
-Chi tiết: [`backend/models/README.md`](backend/models/README.md). Chạy web **không cần** có ML-project-20261 trên
-máy: phép sửa dữ liệu nằm trong backend, dữ liệu mẫu và số liệu trang Kết quả đã có sẵn trong `backend/data/`.
+Bản LightGBM trước đây được tạm cất, không bị xóa. Cách dùng lại: [`backend/models/README.md`](backend/models/README.md).
 
 ## 3. Cấu hình
 
@@ -63,7 +52,7 @@ Chạy được ngay với cấu hình mặc định. Muốn đổi thì sao ch�
 
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
-| `MODEL_DIR` | `models/lightgbm-33` | Thư mục chứa `model.txt` (tương đối từ `backend/`) |
+| `MODEL_DIR` | `models/logreg-33` | Thư mục chứa `model.json` (tương đối từ `backend/`) |
 | `DATA_DIR` | `data` | Dữ liệu mẫu và `report.json` |
 | `CORS_ORIGINS` | `http://localhost:5173` | Chỉ cần khi không dùng proxy của Vite |
 | `MAX_UPLOAD_MB` / `MAX_BATCH_ROWS` | `20` / `50000` | Giới hạn file CSV ở trang Phân tích hàng loạt |
@@ -108,8 +97,8 @@ lại toàn bộ bước sinh dữ liệu trên CSV gốc 2,7 GB, mất khoảng
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Backend báo không tìm thấy `model.txt` / `make dev` dừng ở `check-model` | Chưa tải model vào `backend/models/lightgbm-33/` (mục 2) |
-| Backend báo sai số vòng boosting hoặc sai đặc trưng | File model không đúng bản (seed khác, top-8 hoặc tải lỗi); tải lại theo mục 2 |
+| Backend báo không tìm thấy `model.json` / `make dev` dừng ở `check-model` | Chưa tạo model ở `backend/models/logreg-33/` (mục 2) |
+| Backend báo sai nguồn model hoặc sai đặc trưng | File model không đúng bản (seed khác hoặc top-8); tạo lại theo mục 2 |
 | Trang web báo lỗi kết nối API | Backend chưa chạy ở cổng 8000 |
 | `pnpm dev` báo lỗi phiên bản Node | Nâng Node lên 22.12+ |
 
@@ -127,10 +116,12 @@ thư mục đó ở cạnh repo này hoặc trong `../myGithub/`; ở chỗ khá
 
 ## 8. Hạn chế
 
+- Logistic regression là mô hình tuyến tính, macro-F1 test chỉ 0,5099. Scanning, DoS và Backdoor phần lớn bị đoán thành
+  Benign.
 - Mục **Giám sát** là **mô phỏng**: phát lại các dòng của tập test (đã bỏ trùng, không có thời gian thực), không bắt
   gói tin từ mạng. Tỷ lệ đúng ở đó chỉ tính trên các luồng đã phát và **không so được với chỉ số ở trang Kết quả**, ở cả
   hai chế độ: "Cân bằng lớp" rút đều 10 lớp, còn "Lưu lượng thực" rút dòng theo `flow_count`. Tính trên toàn bộ tập
-  test, accuracy là 87,5% khi mỗi dòng đếm một lần, nhưng chỉ khoảng 80,0% khi nhân trọng số `flow_count`.
+  test, accuracy là 74,0% khi mỗi dòng đếm một lần, nhưng chỉ khoảng 53,7% khi nhân trọng số `flow_count`.
 - Tập test được chia ngẫu nhiên theo từng luồng, nên luồng của cùng một đợt tấn công có thể nằm ở cả train và test. Điểm
   có thể lạc quan so với khi chạy trên một mạng khác.
 - Số liệu trang Giám sát mất khi rời trang. Muốn chạy lại đúng một chuỗi luồng thì nhập ô **Seed** trước khi bắt đầu.

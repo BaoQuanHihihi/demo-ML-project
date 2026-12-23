@@ -1,192 +1,150 @@
-"""Nạp model LightGBM 33 đặc trưng của ML-project-20261, suy luận và giải thích TreeSHAP.
+"""Nạp model Logistic regression 33 đặc trưng của ML-project-20261, suy luận và giải thích SHAP tuyến tính.
 
-Đây là nơi duy nhất của backend chạm vào LightGBM. `model.txt` chỉ chứa cây tới vòng tốt nhất nên
-`booster.predict` dùng hết số cây trong file. Mọi lời gọi nằm trong một `threading.Lock`
-(docs/02-architecture.md mục 4.2, docs/03-model-and-data.md mục 7).
+`model.json` do `make model` xuất từ `model.joblib`: chỉ có tham số (trung bình / độ lệch chuẩn của
+StandardScaler, hệ số, bias), nên backend không mở pickle và không phụ thuộc phiên bản scikit-learn.
+Mọi phép tính chỉ đọc mảng numpy bất biến nên không cần khóa (docs/02 mục 4.2, docs/03 mục 7).
 """
 
+import json
 import logging
-import threading
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
-import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
 from app.services.catalog import CLASS_NAMES, FEATURE_NAMES
+from app.services.flow_predictor import README_HINT, FlowPredictor, ModelStartupError, softmax
 
 logger = logging.getLogger(__name__)
 
-MODEL_FILENAME = "model.txt"
-README_HINT = "backend/models/README.md"
-
-EXPECTED_BEST_ITERATION = 139  # seed 0 của run 20261222-1054_lgbm_e9da166
-DEFAULT_TOP_K = 8
-
-
-class ModelStartupError(RuntimeError):
-    """Model thiếu hoặc không khớp đặc tả → backend không được khởi động."""
+MODEL_FILENAME = "model.json"
+MODEL_KIND = "logreg"
+INPUT_TRANSFORM = "log1p"
+EXPECTED_SOURCE = "runs/logreg/20261222-1051_logreg_e9da166/seed_0"
 
 
-def load_model(model_dir: Path) -> lgb.Booster:
-    """Nạp `model.txt` từ `model_dir` rồi kiểm tra 33 đặc trưng, 10 lớp và số vòng boosting."""
+@dataclass(frozen=True)
+class LogisticModel:
+    """Tham số của pipeline log1p → StandardScaler → LogisticRegression (softmax 10 lớp)."""
+
+    feature_names: tuple[str, ...]
+    mean: np.ndarray  # (33,)
+    scale: np.ndarray  # (33,)
+    coef: np.ndarray  # (10, 33), trên giá trị đã chuẩn hóa
+    intercept: np.ndarray  # (10,)
+    n_iter: int  # số vòng lbfgs tới khi hội tụ
+
+
+def load_model(model_dir: Path) -> LogisticModel:
+    """Nạp `model.json` từ `model_dir` rồi kiểm tra nguồn, 33 đặc trưng, 10 lớp và các tham số."""
     model_path = Path(model_dir) / MODEL_FILENAME
     if not model_path.is_file():
         raise ModelStartupError(
             f"Không tìm thấy {MODEL_FILENAME} tại {model_path}. "
-            f"Hãy copy model LightGBM 33 đặc trưng từ ML-project-20261 — xem {README_HINT}."
+            f"Hãy tạo model Logistic regression bằng `make model` — xem {README_HINT}."
         )
-
     try:
-        booster = lgb.Booster(model_file=str(model_path))
-    except Exception as exc:
-        raise ModelStartupError(f"Không nạp được model {model_path}: {exc}. Xem {README_HINT}.") from exc
+        payload = json.loads(model_path.read_text(encoding="utf-8"))
+        _validate_identity(payload, model_path)
+        model = _parse(payload)
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ModelStartupError(f"Không nạp được model {model_path}: {exc!r}. Xem {README_HINT}.") from exc
+    _validate_parameters(model, model_path)
+    logger.info("Đã nạp model %s (n_iter=%d)", model_path, model.n_iter)
+    return model
 
-    _validate(booster, model_path)
-    logger.info("Đã nạp model %s (best_iteration=%d)", model_path, booster.current_iteration())
-    return booster
+
+def _parse(payload: Mapping[str, Any]) -> LogisticModel:
+    return LogisticModel(
+        feature_names=tuple(payload["feature_names"]),
+        mean=_frozen_array(payload["scaler_mean"]),
+        scale=_frozen_array(payload["scaler_scale"]),
+        coef=_frozen_array(payload["coef"]),
+        intercept=_frozen_array(payload["intercept"]),
+        n_iter=int(payload["n_iter"]),
+    )
 
 
-def _validate(booster: lgb.Booster, model_path: Path) -> None:
-    names = booster.feature_name()
+def _frozen_array(values: Any) -> np.ndarray:
+    array = np.array(values, dtype=np.float64)
+    array.setflags(write=False)
+    return array
+
+
+def _validate_identity(payload: Mapping[str, Any], model_path: Path) -> None:
+    if (payload["model"], payload["input_transform"]) != (MODEL_KIND, INPUT_TRANSFORM):
+        raise ModelStartupError(
+            f"{model_path} là model {payload['model']!r} với biến đổi {payload['input_transform']!r}, "
+            f"mong đợi {MODEL_KIND!r} với {INPUT_TRANSFORM!r}. Xem {README_HINT}."
+        )
+    names = payload["feature_names"]
     if names != list(FEATURE_NAMES):
         raise ModelStartupError(
             f"Đặc trưng của {model_path} không khớp 33 đặc trưng theo đúng thứ tự "
             f"(docs/03-model-and-data.md). Nhận được {len(names)} đặc trưng: {names}. "
-            f"Có thể bạn đã copy nhầm model (vd bản top-8) — xem {README_HINT}."
+            f"Có thể bạn đã lấy nhầm model (vd bản top-8) — xem {README_HINT}."
         )
-    n_classes = booster.num_model_per_iteration()
-    if n_classes != len(CLASS_NAMES):
+    if payload["source"] != EXPECTED_SOURCE:
         raise ModelStartupError(
-            f"{model_path} có {n_classes} lớp, mong đợi {len(CLASS_NAMES)}. Xem {README_HINT}."
+            f"{model_path} lấy từ {payload['source']}, mong đợi {EXPECTED_SOURCE}. Xem {README_HINT}."
         )
-    if booster.current_iteration() != EXPECTED_BEST_ITERATION:
+
+
+def _validate_parameters(model: LogisticModel, model_path: Path) -> None:
+    n_features, n_classes = len(FEATURE_NAMES), len(CLASS_NAMES)
+    if len(model.coef) != n_classes:
         raise ModelStartupError(
-            f"{model_path} có {booster.current_iteration()} vòng boosting, mong đợi "
-            f"{EXPECTED_BEST_ITERATION} (seed 0). Có thể bạn đã copy nhầm seed. Xem {README_HINT}."
+            f"{model_path} có {len(model.coef)} lớp, mong đợi {n_classes}. Xem {README_HINT}."
         )
+    expected = {
+        "scaler_mean": (model.mean, (n_features,)),
+        "scaler_scale": (model.scale, (n_features,)),
+        "coef": (model.coef, (n_classes, n_features)),
+        "intercept": (model.intercept, (n_classes,)),
+    }
+    for name, (array, shape) in expected.items():
+        if array.shape != shape or not np.isfinite(array).all():
+            raise ModelStartupError(
+                f"{model_path}: {name} phải có kích thước {shape} và toàn số hữu hạn, "
+                f"nhận {array.shape}. Xem {README_HINT}."
+            )
+    if not (model.scale > 0).all():
+        raise ModelStartupError(f"{model_path}: scaler_scale phải > 0. Xem {README_HINT}.")
 
 
-# ------------------------------------------------------------------ suy luận + TreeSHAP
+class ModelService(FlowPredictor):
+    """Suy luận Logistic regression; đầu vào là bảng 33 đặc trưng đã sửa lỗi nProbe, cột theo tên."""
 
-
-def softmax(raw: np.ndarray) -> np.ndarray:
-    """Softmax theo hàng, ổn định số học (trừ max trước khi lấy mũ)."""
-    shifted = np.exp(raw - raw.max(axis=-1, keepdims=True))
-    return shifted / shifted.sum(axis=-1, keepdims=True)
-
-
-@dataclass(frozen=True)
-class Contribution:
-    feature: str
-    value: float
-    contribution: float
-
-
-@dataclass(frozen=True)
-class Explanation:
-    """TreeSHAP cho một lớp, đơn vị logit: `bias + Σ top + others_contribution = raw_score`."""
-
-    class_id: int
-    bias: float
-    raw_score: float
-    top: tuple[Contribution, ...]
-    others_contribution: float
-
-
-@dataclass(frozen=True)
-class FlowPrediction:
-    probabilities: tuple[float, ...]  # theo class_id
-    explanation: Explanation | None
+    def __init__(self, model: LogisticModel) -> None:
+        self._model = model
 
     @property
-    def predicted_id(self) -> int:
-        return int(np.argmax(self.probabilities))
-
-
-def build_explanation(
-    contrib_row: np.ndarray,
-    values: Sequence[float],
-    feature_names: Sequence[str],
-    class_id: int,
-    top_k: int,
-) -> Explanation:
-    """Một hàng `pred_contrib` của lớp `class_id` (đóng góp từng đặc trưng + bias ở cuối) → top-k |đóng góp|.
-
-    Bằng nhau về |đóng góp| thì giữ thứ tự đặc trưng (sắp xếp ổn định).
-    """
-    n_features = len(feature_names)
-    if not 1 <= top_k <= n_features:
-        raise ValueError(f"top_k phải trong [1, {n_features}], nhận {top_k}")
-    contributions = np.asarray(contrib_row[:n_features], dtype=np.float64)
-    order = np.argsort(-np.abs(contributions), kind="stable")
-    top_idx, rest_idx = order[:top_k], order[top_k:]
-    top = tuple(Contribution(feature_names[i], float(values[i]), float(contributions[i])) for i in top_idx)
-    return Explanation(
-        class_id=class_id,
-        bias=float(contrib_row[n_features]),
-        raw_score=float(np.sum(contrib_row[: n_features + 1])),
-        top=top,
-        others_contribution=float(contributions[rest_idx].sum()) if len(rest_idx) else 0.0,
-    )
-
-
-class ModelService:
-    """Bọc `lgb.Booster`: khóa quanh `booster.predict`, đầu vào là ma trận float64 đúng thứ tự model."""
-
-    def __init__(self, booster: lgb.Booster) -> None:
-        self._booster = booster
-        self._feature_names = tuple(booster.feature_name())
-        self._lock = threading.Lock()
-
-    @property
-    def best_iteration(self) -> int:
-        return int(self._booster.current_iteration())
+    def n_iter(self) -> int:
+        return self._model.n_iter
 
     @property
     def feature_names(self) -> tuple[str, ...]:
-        return self._feature_names
+        return self._model.feature_names
 
-    def _booster_predict(self, frame: pd.DataFrame, **kwargs: bool) -> np.ndarray:
-        # float64 như lúc huấn luyện: L7_PROTO là số thực nên LightGBM đọc cả bảng thành float64.
-        X = frame[list(self._feature_names)].to_numpy(np.float64)
-        with self._lock:
-            return np.asarray(self._booster.predict(X, **kwargs))
+    @property
+    def coefficients(self) -> np.ndarray:
+        """Hệ số `(10, 33)` trên giá trị đã chuẩn hóa (chỉ đọc)."""
+        return self._model.coef
 
-    def predict_proba(self, frame: pd.DataFrame) -> np.ndarray:
-        """Xác suất `(n, 10)`."""
-        return self._booster_predict(frame)
+    def _standardize(self, frame: pd.DataFrame) -> np.ndarray:
+        X = frame[list(self.feature_names)].to_numpy(np.float64)
+        return (np.log1p(X) - self._model.mean) / self._model.scale
 
     def raw_scores(self, frame: pd.DataFrame) -> np.ndarray:
-        """Raw margin (logit) `(n, 10)`."""
-        return self._booster_predict(frame, raw_score=True)
+        return self._standardize(frame) @ self._model.coef.T + self._model.intercept
+
+    def predict_proba(self, frame: pd.DataFrame) -> np.ndarray:
+        return softmax(self.raw_scores(frame))
 
     def contributions(self, frame: pd.DataFrame) -> np.ndarray:
-        """TreeSHAP `(n, 10, 33 + 1)`: `[:, c, :33]` đóng góp, `[:, c, 33]` bias."""
-        flat = self._booster_predict(frame, pred_contrib=True)
-        return flat.reshape(len(frame), len(CLASS_NAMES), len(self._feature_names) + 1)
-
-    def predict_flow(
-        self,
-        features: Mapping[str, float],
-        *,
-        explain: bool = True,
-        explain_class: int | None = None,
-        top_k: int = DEFAULT_TOP_K,
-    ) -> FlowPrediction:
-        """Dự đoán một luồng; `explain_class=None` → giải thích lớp dự đoán."""
-        if explain_class is not None and not 0 <= explain_class < len(CLASS_NAMES):
-            raise ValueError(f"explain_class phải trong [0, {len(CLASS_NAMES) - 1}], nhận {explain_class}")
-        frame = pd.DataFrame([dict(features)])
-        probabilities = tuple(float(p) for p in self.predict_proba(frame)[0])
-        prediction = FlowPrediction(probabilities=probabilities, explanation=None)
-        if not explain:
-            return prediction
-
-        class_id = prediction.predicted_id if explain_class is None else explain_class
-        values = [features[name] for name in self._feature_names]
-        contrib_row = self.contributions(frame)[0, class_id]
-        explanation = build_explanation(contrib_row, values, self._feature_names, class_id, top_k)
-        return FlowPrediction(probabilities=probabilities, explanation=explanation)
+        per_feature = self._standardize(frame)[:, None, :] * self._model.coef[None, :, :]
+        bias = np.broadcast_to(self._model.intercept[None, :, None], (*per_feature.shape[:2], 1))
+        return np.concatenate([per_feature, bias], axis=2)

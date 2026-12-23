@@ -13,10 +13,10 @@ from app.services.catalog import (
 from app.services.feature_domains import FeatureDomains
 
 
-def build_meta(model_name: str, best_iteration: int, domains: FeatureDomains) -> MetaResponse:
+def build_meta(model_name: str, n_iter: int, domains: FeatureDomains) -> MetaResponse:
     return MetaResponse(
         model=model_name,
-        best_iteration=best_iteration,
+        n_iter=n_iter,
         domain_source=domains.source,
         n_train_rows=domains.n_train_rows,
         features=[_feature_info(name, domains) for name in FEATURE_NAMES],

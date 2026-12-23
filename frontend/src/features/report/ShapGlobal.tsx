@@ -1,23 +1,24 @@
+import { ClassBadge } from '@/components/ClassBadge'
 import { SectionCard } from '@/components/SectionCard'
+import { formatNumber, formatSigned } from '@/features/predict/format'
 import type { ReportResponse } from './types'
 
 const SHAP_DIGITS = 3
-const GAIN_DIGITS = 1
-const ROW_GRID = 'grid grid-cols-[18rem_1fr_4rem_4rem] items-center gap-3 px-4'
+const ROW_GRID = 'grid grid-cols-[18rem_1fr_4rem_13rem] items-center gap-3 px-4'
 
-/** Hai thước đo độ quan trọng: mean |SHAP| (thanh) và tỉ lệ gain của chính model đang chạy (cột phải). */
+/** Độ quan trọng của chính model đang chạy: mean |SHAP| (thanh) và lớp có hệ số lớn nhất (cột phải). */
 export function ShapGlobal({ report }: { readonly report: ReportResponse }) {
   const items = [...report.shap_ranking].sort((a, b) => a.rank - b.rank)
   const max = items[0]?.mean_abs_shap ?? 1
-  const gainByFeature = new Map(report.gain_importance.map((item) => [item.feature, item.gain_pct]))
   return (
     <SectionCard
       title={`Độ quan trọng của ${items.length} đặc trưng`}
       note={
         <>
-          |SHAP|: trung bình trị tuyệt đối của TreeSHAP (đơn vị logit) trên mẫu tối đa 5.000 dòng mỗi lớp của tập train,
-          tính từ một lần huấn luyện LightGBM trước đó (<code>{report.meta.sources.shap_ranking}</code>), không phải từ
-          model đang chạy. Gain: phần giảm loss mà mỗi đặc trưng đóng góp trong model đang chạy.
+          |SHAP|: trung bình trị tuyệt đối của đóng góp (đơn vị logit) trên {formatNumber(report.meta.n_train_rows)} dòng
+          train, mỗi lớp trọng số như nhau. Hệ số mạnh nhất: lớp có |hệ số| lớn nhất với đặc trưng đó; dấu + là giá trị
+          càng cao càng nghiêng về lớp này, dấu − là càng xa. Các đặc trưng tương quan mạnh (như số gói và số byte) chia
+          nhau hệ số, nên đọc từng hệ số riêng lẻ cần thận trọng.
         </>
       }
     >
@@ -26,7 +27,7 @@ export function ShapGlobal({ report }: { readonly report: ReportResponse }) {
           <span>Đặc trưng</span>
           <span />
           <span className="text-right">|SHAP|</span>
-          <span className="text-right">Gain</span>
+          <span className="pl-4">Hệ số mạnh nhất</span>
         </div>
         <ul aria-label="mean |SHAP| từng đặc trưng" className="flex flex-col gap-0.5">
           {items.map((item) => (
@@ -42,9 +43,10 @@ export function ShapGlobal({ report }: { readonly report: ReportResponse }) {
                 <span className="sr-only">|SHAP| </span>
                 {item.mean_abs_shap.toFixed(SHAP_DIGITS)}
               </span>
-              <span className="text-right tabular-nums">
-                <span className="sr-only">Gain </span>
-                {(gainByFeature.get(item.feature) ?? 0).toFixed(GAIN_DIGITS)}%
+              <span className="flex items-center justify-between pl-4 tabular-nums">
+                <span className="sr-only">Hệ số mạnh nhất </span>
+                <ClassBadge name={item.top_class} />
+                <span>{formatSigned(item.top_coefficient)}</span>
               </span>
             </li>
           ))}

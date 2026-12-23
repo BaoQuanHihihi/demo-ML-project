@@ -1,7 +1,7 @@
 {
   "meta": {
-    "model": "lightgbm-33",
-    "run": "runs/lgbm/20261222-1054_lgbm_e9da166",
+    "model": "logreg-33",
+    "run": "runs/logreg/20261222-1051_logreg_e9da166",
     "deployed_seed": 0,
     "class_names": [
       "Benign",
@@ -20,77 +20,42 @@
     "n_val_rows": 207619,
     "n_test_rows": 207620,
     "sources": {
-      "lgbm_full": "runs/lgbm/20261222-1054_lgbm_e9da166",
-      "lgbm_top": "runs/lgbm/20261222-1108_lgbm_e9da166",
-      "rf_full": "runs/rf/20261222-1052_rf_e9da166",
-      "rf_top": "runs/rf/20261222-1108_rf_e9da166",
-      "mlp_full": "runs/mlp/20261222-1104_mlp_e9da166",
-      "mlp_top": "runs/mlp/20261222-1118_mlp_e9da166",
       "logreg_full": "runs/logreg/20261222-1051_logreg_e9da166",
       "logreg_top": "runs/logreg/20261222-1107_logreg_e9da166",
-      "prepare_summary": "data/processed/prepare_summary.json",
-      "k_curve": "runs/shap/20261220-2319_shap_4236f5c/k_curve.csv",
-      "shap_ranking": "runs/shap/20261220-2319_shap_4236f5c/shap_ranking.csv"
+      "prepare_summary": "data/processed/prepare_summary.json"
     }
   },
   "headline": {
     "n_features": 33,
     "n_seeds": 5,
     "macro_f1": {
-      "mean": 0.7682015815100991,
-      "std": 0.0020089379186197438
+      "mean": 0.5098845294876198,
+      "std": 0.0
     },
     "macro_recall": {
-      "mean": 0.7619440047726614,
-      "std": 0.0024681088936045867
+      "mean": 0.4653859375273556,
+      "std": 0.0
     },
     "train_seconds": {
-      "mean": 86.52023204200377,
-      "std": 8.745866816056413
+      "mean": 16.4406969586038,
+      "std": 0.20874811046808286
     },
     "infer_seconds": {
-      "mean": 3.8915516415989257,
-      "std": 0.8528077516687955
+      "mean": 0.04305174959881697,
+      "std": 0.006830561576130323
     },
     "majority_macro_f1": 0.04207984239930327
   },
-  "seeds": [
-    {
-      "seed": 0,
-      "best_iteration": 139,
-      "val_macro_f1": 0.7902289375931616,
-      "test_macro_f1": 0.7706570985791111,
-      "deployed": true
-    },
-    {
-      "seed": 1,
-      "best_iteration": 96,
-      "val_macro_f1": 0.7895326733521278,
-      "test_macro_f1": 0.7693282666864427,
-      "deployed": false
-    },
-    {
-      "seed": 2,
-      "best_iteration": 146,
-      "val_macro_f1": 0.7849822261477922,
-      "test_macro_f1": 0.7684375559749622,
-      "deployed": false
-    },
-    {
-      "seed": 3,
-      "best_iteration": 122,
-      "val_macro_f1": 0.7874320101838392,
-      "test_macro_f1": 0.7654266346107185,
-      "deployed": false
-    },
-    {
-      "seed": 4,
-      "best_iteration": 138,
-      "val_macro_f1": 0.7872688281266886,
-      "test_macro_f1": 0.7671583516992609,
-      "deployed": false
-    }
-  ],
+  "training": {
+    "input_transform": "log1p",
+    "solver": "lbfgs",
+    "C": 10.0,
+    "max_iter": 1000,
+    "n_iter": 314,
+    "val_macro_f1": 0.5128418636031813,
+    "test_macro_f1": 0.5098845294876198,
+    "seeds_identical": true
+  },
   "comparison": {
     "top_features": [
       "L7_PROTO",
@@ -103,39 +68,6 @@
       "OUT_BYTES"
     ],
     "rows": [
-      {
-        "model": "LightGBM",
-        "full": {
-          "mean": 0.7682015815100991,
-          "std": 0.0020089379186197438
-        },
-        "top": {
-          "mean": 0.7481739639321482,
-          "std": 0.002627503462434426
-        }
-      },
-      {
-        "model": "Random Forest",
-        "full": {
-          "mean": 0.7503155519881366,
-          "std": 0.0024988637147721356
-        },
-        "top": {
-          "mean": 0.7433405066676514,
-          "std": 0.0020336921347756283
-        }
-      },
-      {
-        "model": "MLP",
-        "full": {
-          "mean": 0.7242692592794828,
-          "std": 0.003981445559081534
-        },
-        "top": {
-          "mean": 0.6875863239448738,
-          "std": 0.011838690028655603
-        }
-      },
       {
         "model": "Logistic regression",
         "full": {
@@ -155,20 +87,20 @@
       "class_name": "Benign",
       "n_rows": 55323,
       "f1_full": {
-        "mean": 0.9487304479044593,
-        "std": 0.0004929474650167782
+        "mean": 0.7932551974077677,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.9448241432971793,
-        "std": 0.0006892678539432438
+        "mean": 0.6315769241857828,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.9422771722430092,
-        "std": 0.0003047773631120893
+        "mean": 0.8031560110623068,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.940299694521266,
-        "std": 0.00025607546126819983
+        "mean": 0.5939663431122679,
+        "std": 0.0
       }
     },
     {
@@ -176,20 +108,20 @@
       "class_name": "Scanning",
       "n_rows": 4771,
       "f1_full": {
-        "mean": 0.6188674058596073,
-        "std": 0.0045071654871017665
+        "mean": 0.2357263125669677,
+        "std": 3.1031676915590914e-17
       },
       "f1_top": {
-        "mean": 0.6111371626399108,
-        "std": 0.003259849473350308
+        "mean": 0.020024028834601523,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.5856633829385873,
-        "std": 0.007113122152968373
+        "mean": 0.16139174177321317,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.5810102703835673,
-        "std": 0.006458595237111975
+        "mean": 0.010479983232026828,
+        "std": 0.0
       }
     },
     {
@@ -197,20 +129,20 @@
       "class_name": "XSS",
       "n_rows": 41146,
       "f1_full": {
-        "mean": 0.8384837640757141,
-        "std": 0.0005789595701001407
+        "mean": 0.7180992313067784,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.8261897945165384,
-        "std": 0.0012286704990482017
+        "mean": 0.6130423548585853,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.9024157876828853,
-        "std": 0.0013652752998248275
+        "mean": 0.8116706362708405,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.9029358868419773,
-        "std": 0.0019349621633993205
+        "mean": 0.7496232926651436,
+        "std": 0.0
       }
     },
     {
@@ -218,20 +150,20 @@
       "class_name": "DDoS",
       "n_rows": 43213,
       "f1_full": {
-        "mean": 0.9726068472211029,
-        "std": 0.00016515901237035513
+        "mean": 0.8983607297178379,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.9700038587580047,
-        "std": 0.00020564130026290054
+        "mean": 0.7767599475295146,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.9683012056557054,
-        "std": 0.00018685700357008123
+        "mean": 0.921343114340592,
+        "std": 1.2412670766236366e-16
       },
       "recall_top": {
-        "mean": 0.9647467197371162,
-        "std": 0.0003323802394514588
+        "mean": 0.822183139333071,
+        "std": 1.2412670766236366e-16
       }
     },
     {
@@ -239,20 +171,20 @@
       "class_name": "Password",
       "n_rows": 34087,
       "f1_full": {
-        "mean": 0.8317058228118276,
-        "std": 0.0009269867961273376
+        "mean": 0.7087193102744023,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.8187544617993121,
-        "std": 0.0009429473826760976
+        "mean": 0.6694887570098547,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.8266787925015402,
-        "std": 0.0007885516505245923
+        "mean": 0.7126177134978144,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.8108663126705196,
-        "std": 0.0010662587992716572
+        "mean": 0.7214773960747499,
+        "std": 0.0
       }
     },
     {
@@ -260,20 +192,20 @@
       "class_name": "DoS",
       "n_rows": 1566,
       "f1_full": {
-        "mean": 0.4262921703514273,
-        "std": 0.0036519188707790796
+        "mean": 0.21327529923830252,
+        "std": 3.1031676915590914e-17
       },
       "f1_top": {
-        "mean": 0.41120892946950977,
-        "std": 0.0028988695220474336
+        "mean": 0.0,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.5185185185185186,
-        "std": 0.013257049484052819
+        "mean": 0.1251596424010217,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.3137931034482759,
-        "std": 0.002912325479180431
+        "mean": 0.0,
+        "std": 0.0
       }
     },
     {
@@ -281,20 +213,20 @@
       "class_name": "Injection",
       "n_rows": 26685,
       "f1_full": {
-        "mean": 0.7429663282652011,
-        "std": 0.0022942307323090415
+        "mean": 0.48571756865448695,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.7243615199408661,
-        "std": 0.0011940100179459385
+        "mean": 0.32612791793153983,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.6762525763537568,
-        "std": 0.004072589263414885
+        "mean": 0.3960277309349822,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.6616376241334082,
-        "std": 0.0019544889120797428
+        "mean": 0.23350196739741427,
+        "std": 0.0
       }
     },
     {
@@ -302,20 +234,20 @@
       "class_name": "Backdoor",
       "n_rows": 24,
       "f1_full": {
-        "mean": 0.651082251082251,
-        "std": 0.022200660441485838
+        "mean": 0.14285714285714285,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.549136302294197,
-        "std": 0.023210914677397665
+        "mean": 0.0,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.575,
-        "std": 0.018633899812498283
+        "mean": 0.08333333333333333,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.4416666666666666,
-        "std": 0.022821773229381902
+        "mean": 0.0,
+        "std": 0.0
       }
     },
     {
@@ -323,20 +255,20 @@
       "class_name": "MITM",
       "n_rows": 693,
       "f1_full": {
-        "mean": 0.7840703471597109,
-        "std": 0.009856530007255048
+        "mean": 0.4597207303974221,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.7793008335206771,
-        "std": 0.0018379027074110364
+        "mean": 0.0,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.726118326118326,
-        "std": 0.0075257747823407085
+        "mean": 0.3088023088023088,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.6955266955266955,
-        "std": 0.005101780528041479
+        "mean": 0.0,
+        "std": 0.0
       }
     },
     {
@@ -344,20 +276,20 @@
       "class_name": "Ransomware",
       "n_rows": 112,
       "f1_full": {
-        "mean": 0.8672104303696893,
-        "std": 0.006319081395774558
+        "mean": 0.4431137724550898,
+        "std": 0.0
       },
       "f1_top": {
-        "mean": 0.8468226330852877,
-        "std": 0.006698754298313203
+        "mean": 0.0,
+        "std": 0.0
       },
       "recall_full": {
-        "mean": 0.8982142857142856,
-        "std": 0.013540849007234892
+        "mean": 0.33035714285714285,
+        "std": 0.0
       },
       "recall_top": {
-        "mean": 0.8589285714285715,
-        "std": 0.009780759955449421
+        "mean": 0.0,
+        "std": 0.0
       }
     }
   ],
@@ -376,498 +308,358 @@
     ],
     "counts": [
       [
-        52147,
-        1382,
-        1049,
-        122,
-        171,
-        245,
-        172,
-        1,
-        20,
-        14
+        44433,
+        907,
+        4286,
+        2511,
+        1110,
+        55,
+        1984,
+        2,
+        22,
+        13
       ],
       [
-        1696,
-        2808,
-        93,
-        28,
-        32,
-        54,
-        56,
-        1,
-        1,
-        2
-      ],
-      [
-        98,
-        4,
-        37128,
-        24,
-        2334,
-        509,
-        1035,
-        1,
-        13,
-        0
-      ],
-      [
-        134,
-        30,
-        197,
-        41851,
-        59,
-        163,
-        765,
-        0,
-        14,
-        0
-      ],
-      [
-        135,
-        26,
-        3790,
-        101,
-        28175,
-        86,
-        1766,
-        1,
-        7,
-        0
-      ],
-      [
-        115,
-        3,
-        529,
-        23,
-        6,
-        839,
-        24,
-        0,
-        27,
-        0
-      ],
-      [
-        167,
-        24,
-        4522,
-        676,
-        2858,
+        2441,
+        770,
+        314,
+        313,
         383,
-        18044,
         0,
-        11,
+        550,
+        0,
+        0,
         0
       ],
       [
-        7,
+        2800,
+        6,
+        33397,
+        360,
+        3382,
+        1,
+        1199,
         0,
-        0,
-        0,
-        0,
-        0,
-        0,
-        14,
-        0,
-        3
-      ],
-      [
-        58,
-        0,
-        46,
-        7,
-        7,
-        66,
-        3,
-        0,
-        506,
+        1,
         0
       ],
       [
+        1533,
         11,
+        759,
+        39814,
+        280,
+        19,
+        797,
+        0,
+        0,
+        0
+      ],
+      [
+        1005,
+        40,
+        6191,
+        842,
+        24291,
+        0,
+        1717,
+        0,
+        1,
+        0
+      ],
+      [
+        1314,
+        1,
+        16,
+        10,
+        20,
+        196,
+        9,
+        0,
+        0,
+        0
+      ],
+      [
+        2672,
+        22,
+        6900,
+        1556,
+        4967,
+        0,
+        10568,
+        0,
+        0,
+        0
+      ],
+      [
+        16,
+        1,
         0,
         0,
         0,
         0,
         0,
+        2,
+        0,
+        5
+      ],
+      [
+        426,
+        0,
+        4,
+        16,
+        28,
+        1,
+        4,
+        0,
+        214,
+        0
+      ],
+      [
+        64,
+        4,
+        2,
+        2,
+        1,
+        0,
+        2,
         0,
         0,
-        0,
-        101
+        37
       ]
     ]
   },
-  "k_curve": [
-    {
-      "k": 3,
-      "macro_f1": {
-        "mean": 0.5288456043246345,
-        "std": 0.0006460826146144959
-      }
-    },
-    {
-      "k": 5,
-      "macro_f1": {
-        "mean": 0.7338617335959523,
-        "std": 0.0013889741030281301
-      }
-    },
-    {
-      "k": 8,
-      "macro_f1": {
-        "mean": 0.7762307545408351,
-        "std": 0.004163950178274308
-      }
-    },
-    {
-      "k": 10,
-      "macro_f1": {
-        "mean": 0.7760260094504595,
-        "std": 0.0037899837017746517
-      }
-    },
-    {
-      "k": 12,
-      "macro_f1": {
-        "mean": 0.7803267091264718,
-        "std": 0.000860278277652234
-      }
-    },
-    {
-      "k": 15,
-      "macro_f1": {
-        "mean": 0.779949905412882,
-        "std": 0.0010930786335679734
-      }
-    },
-    {
-      "k": 18,
-      "macro_f1": {
-        "mean": 0.7871332475933154,
-        "std": 0.001665399634980178
-      }
-    },
-    {
-      "k": 20,
-      "macro_f1": {
-        "mean": 0.7878636622532212,
-        "std": 0.0006877383158063344
-      }
-    },
-    {
-      "k": 25,
-      "macro_f1": {
-        "mean": 0.787677084829528,
-        "std": 0.0005268879882614506
-      }
-    },
-    {
-      "k": 33,
-      "macro_f1": {
-        "mean": 0.7853106785796866,
-        "std": 0.0017669867600486734
-      }
-    }
-  ],
   "shap_ranking": [
     {
       "rank": 1,
-      "feature": "L7_PROTO",
-      "mean_abs_shap": 0.5028833660606483
+      "feature": "OUT_PKTS",
+      "mean_abs_shap": 2.0423556397372806,
+      "top_class": "MITM",
+      "top_coefficient": -3.875175907916267
     },
     {
       "rank": 2,
-      "feature": "TCP_WIN_MAX_OUT",
-      "mean_abs_shap": 0.3776176781649948
+      "feature": "NUM_PKTS_UP_TO_128_BYTES",
+      "mean_abs_shap": 1.4472120020677193,
+      "top_class": "XSS",
+      "top_coefficient": 2.8522201298192265
     },
     {
       "rank": 3,
-      "feature": "TCP_WIN_MAX_IN",
-      "mean_abs_shap": 0.31476264056707126
+      "feature": "IN_PKTS",
+      "mean_abs_shap": 1.2878255514093249,
+      "top_class": "XSS",
+      "top_coefficient": -2.6468630694844895
     },
     {
       "rank": 4,
-      "feature": "LONGEST_FLOW_PKT",
-      "mean_abs_shap": 0.2735562477360435
+      "feature": "CLIENT_TCP_FLAGS",
+      "mean_abs_shap": 1.1941425273711241,
+      "top_class": "Backdoor",
+      "top_coefficient": -1.9713114734327295
     },
     {
       "rank": 5,
-      "feature": "IN_BYTES",
-      "mean_abs_shap": 0.2438424464253311
+      "feature": "OUT_BYTES",
+      "mean_abs_shap": 1.1250967130343001,
+      "top_class": "MITM",
+      "top_coefficient": 3.562594589945204
     },
     {
       "rank": 6,
-      "feature": "FLOW_DURATION_MILLISECONDS",
-      "mean_abs_shap": 0.23840791801286332
+      "feature": "TCP_FLAGS",
+      "mean_abs_shap": 1.0949100009204078,
+      "top_class": "XSS",
+      "top_coefficient": -2.3752791341950688
     },
     {
       "rank": 7,
-      "feature": "RETRANSMITTED_OUT_PKTS",
-      "mean_abs_shap": 0.15844001652366932
+      "feature": "IN_BYTES",
+      "mean_abs_shap": 1.0933444727396855,
+      "top_class": "DDoS",
+      "top_coefficient": -1.988985987465107
     },
     {
       "rank": 8,
-      "feature": "OUT_BYTES",
-      "mean_abs_shap": 0.15539383901015205
+      "feature": "MAX_TTL",
+      "mean_abs_shap": 1.0640441318367075,
+      "top_class": "Benign",
+      "top_coefficient": 4.414360291107164
     },
     {
       "rank": 9,
-      "feature": "SHORTEST_FLOW_PKT",
-      "mean_abs_shap": 0.14840276437965286
+      "feature": "SERVER_TCP_FLAGS",
+      "mean_abs_shap": 1.0066280946151696,
+      "top_class": "XSS",
+      "top_coefficient": 2.1936753508569633
     },
     {
       "rank": 10,
-      "feature": "CLIENT_TCP_FLAGS",
-      "mean_abs_shap": 0.13039357306111415
+      "feature": "NUM_PKTS_128_TO_256_BYTES",
+      "mean_abs_shap": 0.9815584624181545,
+      "top_class": "Ransomware",
+      "top_coefficient": 1.7263969185590415
     },
     {
       "rank": 11,
-      "feature": "NUM_PKTS_UP_TO_128_BYTES",
-      "mean_abs_shap": 0.12833939574126998
+      "feature": "TCP_WIN_MAX_OUT",
+      "mean_abs_shap": 0.9299376775014695,
+      "top_class": "Password",
+      "top_coefficient": 2.191813084264961
     },
     {
       "rank": 12,
-      "feature": "TCP_FLAGS",
-      "mean_abs_shap": 0.12691206686681156
+      "feature": "MIN_TTL",
+      "mean_abs_shap": 0.8659151158995437,
+      "top_class": "Benign",
+      "top_coefficient": -4.157368937928245
     },
     {
       "rank": 13,
-      "feature": "NUM_PKTS_128_TO_256_BYTES",
-      "mean_abs_shap": 0.1137955488892149
+      "feature": "TCP_WIN_MAX_IN",
+      "mean_abs_shap": 0.7235258182156806,
+      "top_class": "MITM",
+      "top_coefficient": -1.852252665855947
     },
     {
       "rank": 14,
-      "feature": "DST_TO_SRC_AVG_THROUGHPUT",
-      "mean_abs_shap": 0.10656634705954109
+      "feature": "PROTOCOL",
+      "mean_abs_shap": 0.7085040137621995,
+      "top_class": "MITM",
+      "top_coefficient": 2.5816981764343216
     },
     {
       "rank": 15,
-      "feature": "SRC_TO_DST_AVG_THROUGHPUT",
-      "mean_abs_shap": 0.0858097298821627
+      "feature": "NUM_PKTS_1024_TO_1514_BYTES",
+      "mean_abs_shap": 0.6725870226808397,
+      "top_class": "Ransomware",
+      "top_coefficient": 1.1809367894911929
     },
     {
       "rank": 16,
-      "feature": "SERVER_TCP_FLAGS",
-      "mean_abs_shap": 0.08187457553998084
+      "feature": "FLOW_DURATION_MILLISECONDS",
+      "mean_abs_shap": 0.6621178856332011,
+      "top_class": "MITM",
+      "top_coefficient": -1.6389417633574943
     },
     {
       "rank": 17,
-      "feature": "DNS_TTL_ANSWER",
-      "mean_abs_shap": 0.08063806267505967
+      "feature": "DURATION_IN",
+      "mean_abs_shap": 0.6455972397009022,
+      "top_class": "MITM",
+      "top_coefficient": 2.1026762266991006
     },
     {
       "rank": 18,
-      "feature": "OUT_PKTS",
-      "mean_abs_shap": 0.07915079166374853
+      "feature": "LONGEST_FLOW_PKT",
+      "mean_abs_shap": 0.5743526959372598,
+      "top_class": "Password",
+      "top_coefficient": 1.4383865116943666
     },
     {
       "rank": 19,
-      "feature": "DURATION_IN",
-      "mean_abs_shap": 0.07430908370752762
+      "feature": "DURATION_OUT",
+      "mean_abs_shap": 0.5525309575129366,
+      "top_class": "Password",
+      "top_coefficient": 1.2058881086273732
     },
     {
       "rank": 20,
-      "feature": "DURATION_OUT",
-      "mean_abs_shap": 0.07099677941795565
+      "feature": "SHORTEST_FLOW_PKT",
+      "mean_abs_shap": 0.490793684323313,
+      "top_class": "DDoS",
+      "top_coefficient": 1.5669961806489372
     },
     {
       "rank": 21,
-      "feature": "MIN_TTL",
-      "mean_abs_shap": 0.06706691541691481
+      "feature": "RETRANSMITTED_OUT_PKTS",
+      "mean_abs_shap": 0.43593112726297834,
+      "top_class": "DDoS",
+      "top_coefficient": 3.551215658903464
     },
     {
       "rank": 22,
-      "feature": "NUM_PKTS_256_TO_512_BYTES",
-      "mean_abs_shap": 0.06505309827254356
+      "feature": "RETRANSMITTED_OUT_BYTES",
+      "mean_abs_shap": 0.37861913359311933,
+      "top_class": "DDoS",
+      "top_coefficient": -1.5644940268579282
     },
     {
       "rank": 23,
-      "feature": "NUM_PKTS_1024_TO_1514_BYTES",
-      "mean_abs_shap": 0.060112756887657846
+      "feature": "NUM_PKTS_256_TO_512_BYTES",
+      "mean_abs_shap": 0.3756317613848882,
+      "top_class": "Ransomware",
+      "top_coefficient": -1.0499681658323463
     },
     {
       "rank": 24,
-      "feature": "IN_PKTS",
-      "mean_abs_shap": 0.0585134806508283
+      "feature": "RETRANSMITTED_IN_BYTES",
+      "mean_abs_shap": 0.31962680883307487,
+      "top_class": "Password",
+      "top_coefficient": 1.0340589439063612
     },
     {
       "rank": 25,
-      "feature": "NUM_PKTS_512_TO_1024_BYTES",
-      "mean_abs_shap": 0.05766336373491342
+      "feature": "RETRANSMITTED_IN_PKTS",
+      "mean_abs_shap": 0.31738277852930186,
+      "top_class": "Benign",
+      "top_coefficient": 1.3194993425903014
     },
     {
       "rank": 26,
-      "feature": "DNS_QUERY_TYPE",
-      "mean_abs_shap": 0.056117514642924374
+      "feature": "NUM_PKTS_512_TO_1024_BYTES",
+      "mean_abs_shap": 0.2521824063296569,
+      "top_class": "Injection",
+      "top_coefficient": 0.7670249514767817
     },
     {
       "rank": 27,
-      "feature": "MAX_TTL",
-      "mean_abs_shap": 0.03895658202702935
+      "feature": "L7_PROTO",
+      "mean_abs_shap": 0.24561637970119338,
+      "top_class": "Backdoor",
+      "top_coefficient": 0.7505265786900035
     },
     {
       "rank": 28,
-      "feature": "RETRANSMITTED_OUT_BYTES",
-      "mean_abs_shap": 0.025591927081724652
+      "feature": "DNS_TTL_ANSWER",
+      "mean_abs_shap": 0.17223233556389467,
+      "top_class": "Password",
+      "top_coefficient": -0.5205599817409524
     },
     {
       "rank": 29,
-      "feature": "PROTOCOL",
-      "mean_abs_shap": 0.01515546891450834
+      "feature": "SRC_TO_DST_AVG_THROUGHPUT",
+      "mean_abs_shap": 0.16213090686499776,
+      "top_class": "DoS",
+      "top_coefficient": -0.9109533086379975
     },
     {
       "rank": 30,
-      "feature": "RETRANSMITTED_IN_BYTES",
-      "mean_abs_shap": 0.01233441689809126
+      "feature": "DNS_QUERY_TYPE",
+      "mean_abs_shap": 0.16132513653568367,
+      "top_class": "Backdoor",
+      "top_coefficient": 0.6281487390217773
     },
     {
       "rank": 31,
-      "feature": "RETRANSMITTED_IN_PKTS",
-      "mean_abs_shap": 0.007783942158152252
+      "feature": "DST_TO_SRC_AVG_THROUGHPUT",
+      "mean_abs_shap": 0.15856489621179434,
+      "top_class": "Ransomware",
+      "top_coefficient": -0.5630162863708191
     },
     {
       "rank": 32,
       "feature": "ICMP_TYPE",
-      "mean_abs_shap": 0.00480572308729144
+      "mean_abs_shap": 0.1157508631149824,
+      "top_class": "Benign",
+      "top_coefficient": 2.2610945791102885
     },
     {
       "rank": 33,
       "feature": "FTP_COMMAND_RET_CODE",
-      "mean_abs_shap": 0.0028380586091433183
-    }
-  ],
-  "gain_importance": [
-    {
-      "feature": "TCP_WIN_MAX_IN",
-      "gain_pct": 20.072703666893307
-    },
-    {
-      "feature": "TCP_WIN_MAX_OUT",
-      "gain_pct": 14.419098742356212
-    },
-    {
-      "feature": "RETRANSMITTED_OUT_PKTS",
-      "gain_pct": 10.750990328630849
-    },
-    {
-      "feature": "IN_BYTES",
-      "gain_pct": 6.6280432659067285
-    },
-    {
-      "feature": "LONGEST_FLOW_PKT",
-      "gain_pct": 6.261608306741984
-    },
-    {
-      "feature": "L7_PROTO",
-      "gain_pct": 4.792539002150426
-    },
-    {
-      "feature": "OUT_BYTES",
-      "gain_pct": 4.400747033930825
-    },
-    {
-      "feature": "SERVER_TCP_FLAGS",
-      "gain_pct": 3.368830282292305
-    },
-    {
-      "feature": "TCP_FLAGS",
-      "gain_pct": 2.859469913221954
-    },
-    {
-      "feature": "DST_TO_SRC_AVG_THROUGHPUT",
-      "gain_pct": 2.725613550774999
-    },
-    {
-      "feature": "NUM_PKTS_128_TO_256_BYTES",
-      "gain_pct": 2.5604875838082166
-    },
-    {
-      "feature": "SHORTEST_FLOW_PKT",
-      "gain_pct": 2.524992701262927
-    },
-    {
-      "feature": "FLOW_DURATION_MILLISECONDS",
-      "gain_pct": 2.443852642587782
-    },
-    {
-      "feature": "SRC_TO_DST_AVG_THROUGHPUT",
-      "gain_pct": 2.3448958566516405
-    },
-    {
-      "feature": "DURATION_OUT",
-      "gain_pct": 2.110814448952842
-    },
-    {
-      "feature": "CLIENT_TCP_FLAGS",
-      "gain_pct": 2.0008151941885335
-    },
-    {
-      "feature": "NUM_PKTS_512_TO_1024_BYTES",
-      "gain_pct": 1.6963926127390527
-    },
-    {
-      "feature": "NUM_PKTS_UP_TO_128_BYTES",
-      "gain_pct": 1.6775853643219487
-    },
-    {
-      "feature": "DURATION_IN",
-      "gain_pct": 1.281791199623391
-    },
-    {
-      "feature": "OUT_PKTS",
-      "gain_pct": 0.9697637668930091
-    },
-    {
-      "feature": "NUM_PKTS_1024_TO_1514_BYTES",
-      "gain_pct": 0.8271559564245818
-    },
-    {
-      "feature": "IN_PKTS",
-      "gain_pct": 0.6633223976582457
-    },
-    {
-      "feature": "DNS_TTL_ANSWER",
-      "gain_pct": 0.6276488672311581
-    },
-    {
-      "feature": "NUM_PKTS_256_TO_512_BYTES",
-      "gain_pct": 0.5076639915828077
-    },
-    {
-      "feature": "MAX_TTL",
-      "gain_pct": 0.404115852768078
-    },
-    {
-      "feature": "DNS_QUERY_TYPE",
-      "gain_pct": 0.3710289268629052
-    },
-    {
-      "feature": "MIN_TTL",
-      "gain_pct": 0.2711122150411509
-    },
-    {
-      "feature": "RETRANSMITTED_IN_BYTES",
-      "gain_pct": 0.1358912852459057
-    },
-    {
-      "feature": "FTP_COMMAND_RET_CODE",
-      "gain_pct": 0.11235326711402928
-    },
-    {
-      "feature": "RETRANSMITTED_OUT_BYTES",
-      "gain_pct": 0.07668785829404846
-    },
-    {
-      "feature": "PROTOCOL",
-      "gain_pct": 0.07337309097313952
-    },
-    {
-      "feature": "RETRANSMITTED_IN_PKTS",
-      "gain_pct": 0.025345645838574245
-    },
-    {
-      "feature": "ICMP_TYPE",
-      "gain_pct": 0.013265181036443544
+      "mean_abs_shap": 0.021274028967689807,
+      "top_class": "Password",
+      "top_coefficient": 0.4247225744245594
     }
   ]
 }

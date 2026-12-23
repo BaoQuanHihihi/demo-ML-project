@@ -3,7 +3,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
-from app.services.model_service import ModelStartupError
+from app.services.flow_predictor import ModelStartupError
 
 
 def test_startup_fails_clearly_when_model_missing(tmp_path):
@@ -14,7 +14,7 @@ def test_startup_fails_clearly_when_model_missing(tmp_path):
             pass
 
     message = str(excinfo.value)
-    assert "model.txt" in message
+    assert "model.json" in message
     assert "backend/models/README.md" in message
 
 

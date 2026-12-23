@@ -4,11 +4,10 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 import numpy as np
-import pandas as pd
 
-from export_lib.sources import LGBM_FULL, LGBM_TOP
+from export_lib.sources import LOGREG_FULL, LOGREG_TOP
 
-MODEL_LABELS = {"lgbm": "LightGBM", "rf": "Random Forest", "mlp": "MLP", "logreg": "Logistic regression"}
+MODEL_LABEL = "Logistic regression"
 
 
 def confusion_matrix(y_true: np.ndarray, y_pred: np.ndarray, num_classes: int) -> np.ndarray:
@@ -57,44 +56,33 @@ def headline(run: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
-def seed_rows(
-    run: Mapping[str, Any], summaries: Mapping[int, Mapping[str, Any]], deployed_seed: int
-) -> list[dict[str, Any]]:
-    return [
-        {
-            "seed": int(seed),
-            "best_iteration": int(summaries[int(seed)]["best_iteration"]),
-            "val_macro_f1": float(summaries[int(seed)]["val_macro_f1_best_iteration"]),
-            "test_macro_f1": float(result["macro_f1"]),
-            "deployed": int(seed) == deployed_seed,
-        }
-        for seed, result in run["metrics"]["per_seed"].items()
-    ]
+def training_info(
+    model: Mapping[str, Any], run: Mapping[str, Any], val_macro_f1: float, deployed_seed: int
+) -> dict[str, Any]:
+    """Cấu hình lấy từ model.json đang phục vụ; điểm val tính lại bằng chính model đó."""
+    matrices = _seed_matrices(run)
+    return {
+        **{key: model[key] for key in ("input_transform", "solver", "C", "max_iter", "n_iter")},
+        "val_macro_f1": float(val_macro_f1),
+        "test_macro_f1": float(run["metrics"]["per_seed"][str(deployed_seed)]["macro_f1"]),
+        "seeds_identical": all(np.array_equal(matrix, matrices[0]) for matrix in matrices),
+    }
 
 
-def comparison(runs: Mapping[str, Mapping[str, Any]]) -> dict[str, Any]:
-    """Macro-F1 test của 4 mô hình: 33 đặc trưng và top-k TreeSHAP."""
-    top_features = runs[LGBM_TOP]["meta"]["features"]
-    rows = []
-    for key, label in MODEL_LABELS.items():
-        full, top = runs[f"{key}_full"], runs[f"{key}_top"]
-        if sorted(top["meta"]["features"]) != sorted(top_features):
-            raise ValueError(f"{label}: run top-k dùng bộ đặc trưng khác LightGBM")
-        rows.append(
-            {
-                "model": label,
-                "full": _pick(full["metrics"]["summary"]["macro_f1"]),
-                "top": _pick(top["metrics"]["summary"]["macro_f1"]),
-            }
-        )
-    rows.sort(key=lambda row: -row["full"]["mean"])
-    return {"top_features": list(top_features), "rows": rows}
+def comparison(full: Mapping[str, Any], top: Mapping[str, Any]) -> dict[str, Any]:
+    """Macro-F1 test của Logistic regression: 33 đặc trưng và top-k."""
+    row = {
+        "model": MODEL_LABEL,
+        "full": _pick(full["metrics"]["summary"]["macro_f1"]),
+        "top": _pick(top["metrics"]["summary"]["macro_f1"]),
+    }
+    return {"top_features": list(top["meta"]["features"]), "rows": [row]}
 
 
 def per_class_rows(
     full: Mapping[str, Any], top: Mapping[str, Any], class_names: Sequence[str]
 ) -> list[dict[str, Any]]:
-    """F1 / recall từng lớp của LightGBM qua các seed, với 33 đặc trưng và với top-k."""
+    """F1 / recall từng lớp qua các seed, với 33 đặc trưng và với top-k."""
     full_scores = [f1_recall(matrix) for matrix in _seed_matrices(full)]
     top_scores = [f1_recall(matrix) for matrix in _seed_matrices(top)]
     support = _seed_matrices(full)[0].sum(axis=1)
@@ -112,51 +100,59 @@ def per_class_rows(
     ]
 
 
-def k_curve(table: pd.DataFrame) -> list[dict[str, Any]]:
-    """Macro-F1 val theo số đặc trưng k (thứ hạng TreeSHAP), k tăng dần."""
-    ordered = table.sort_values("k")
+def balanced_mean_abs_shap(contributions: Iterable[tuple[np.ndarray, np.ndarray]]) -> np.ndarray:
+    """mean |SHAP| từng đặc trưng từ các lô `(nhãn, SHAP (n, lớp, đặc trưng))`.
+
+    Trung bình trong từng lớp thật trước rồi mới trung bình các lớp, để lớp đông không lấn át lớp hiếm.
+    """
+    sums: dict[int, np.ndarray] = {}
+    rows: dict[int, int] = {}
+    for target, values in contributions:
+        per_row = np.abs(values).mean(axis=1)
+        for cls in np.unique(target).tolist():
+            mask = target == cls
+            sums = {**sums, cls: sums.get(cls, 0.0) + per_row[mask].sum(axis=0)}
+            rows = {**rows, cls: rows.get(cls, 0) + int(mask.sum())}
+    return np.mean([sums[cls] / rows[cls] for cls in sorted(sums)], axis=0)
+
+
+def shap_ranking(
+    mean_abs_shap: np.ndarray, coef: np.ndarray, feature_names: Sequence[str], class_names: Sequence[str]
+) -> list[dict[str, Any]]:
+    """Đặc trưng theo mean |SHAP| giảm dần, kèm lớp có |hệ số| lớn nhất."""
+    order = np.argsort(-mean_abs_shap, kind="stable")
+    top_class = np.abs(coef).argmax(axis=0)
     return [
-        {"k": int(row.k), "macro_f1": {"mean": float(row.macro_f1_mean), "std": float(row.macro_f1_std)}}
-        for row in ordered.itertuples(index=False)
+        {
+            "rank": rank,
+            "feature": str(feature_names[i]),
+            "mean_abs_shap": float(mean_abs_shap[i]),
+            "top_class": class_names[top_class[i]],
+            "top_coefficient": float(coef[top_class[i], i]),
+        }
+        for rank, i in enumerate(order.tolist(), start=1)
     ]
-
-
-def shap_ranking(table: pd.DataFrame) -> list[dict[str, Any]]:
-    ordered = table.sort_values("rank")
-    return [
-        {"rank": int(row.rank), "feature": str(row.feature), "mean_abs_shap": float(row.mean_abs_shap)}
-        for row in ordered.itertuples(index=False)
-    ]
-
-
-def gain_importance(summary: Mapping[str, Any]) -> list[dict[str, Any]]:
-    """% gain của model đang phục vụ, giảm dần."""
-    gains = summary["feature_importance_gain"]
-    total = sum(gains.values())
-    ordered = sorted(gains.items(), key=lambda item: -item[1])
-    return [{"feature": name, "gain_pct": 100 * float(gain) / total} for name, gain in ordered]
 
 
 def assemble_report(
     *,
     runs: Mapping[str, Mapping[str, Any]],
-    seed_summaries: Mapping[int, Mapping[str, Any]],
+    training: Mapping[str, Any],
+    ranking: Sequence[Mapping[str, Any]],
     prepare_summary: Mapping[str, Any],
-    k_curve_table: pd.DataFrame,
-    shap_table: pd.DataFrame,
     class_names: Sequence[str],
     deployed_seed: int,
     model_name: str,
     sources: Mapping[str, str],
 ) -> dict[str, Any]:
-    """report.json theo docs/05. Số test lấy nguyên từ metrics.json; đường cong k là số val."""
-    full = runs[LGBM_FULL]
+    """report.json theo docs/05. Số test lấy nguyên từ metrics.json."""
+    full, top = runs[LOGREG_FULL], runs[LOGREG_TOP]
     folds = {name: sum(counts.values()) for name, counts in prepare_summary["fold_counts"].items()}
     deployed = full["metrics"]["per_seed"][str(deployed_seed)]
     return {
         "meta": {
             "model": model_name,
-            "run": sources[LGBM_FULL],
+            "run": sources[LOGREG_FULL],
             "deployed_seed": deployed_seed,
             "class_names": list(class_names),
             "n_csv_rows": int(prepare_summary["rows_before_dedup"]),
@@ -166,11 +162,9 @@ def assemble_report(
             "sources": dict(sources),
         },
         "headline": headline(full),
-        "seeds": seed_rows(full, seed_summaries, deployed_seed),
-        "comparison": comparison(runs),
-        "per_class": per_class_rows(full, runs[LGBM_TOP], class_names),
+        "training": dict(training),
+        "comparison": comparison(full, top),
+        "per_class": per_class_rows(full, top, class_names),
         "confusion_matrix": {"labels": list(class_names), "counts": deployed["confusion_matrix"]},
-        "k_curve": k_curve(k_curve_table),
-        "shap_ranking": shap_ranking(shap_table),
-        "gain_importance": gain_importance(seed_summaries[deployed_seed]),
+        "shap_ranking": [dict(row) for row in ranking],
     }

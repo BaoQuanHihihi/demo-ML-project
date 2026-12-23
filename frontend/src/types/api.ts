@@ -86,7 +86,7 @@ export interface paths {
         put?: never;
         /**
          * Predict
-         * @description Phân loại một luồng; kèm giải thích TreeSHAP (logit) khi `explain = true`.
+         * @description Phân loại một luồng; kèm giải thích SHAP (logit) khi `explain = true`.
          */
         post: operations["predict_api_predict_post"];
         delete?: never;
@@ -353,13 +353,6 @@ export interface components {
             /** Is Attack */
             is_attack: boolean;
         };
-        /** GainItem */
-        GainItem: {
-            /** Feature */
-            feature: string;
-            /** Gain Pct */
-            gain_pct: number;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -367,7 +360,7 @@ export interface components {
         };
         /**
          * Headline
-         * @description LightGBM 33 đặc trưng trên tập test, gộp qua các seed.
+         * @description Logistic regression 33 đặc trưng trên tập test, gộp qua các seed.
          */
         Headline: {
             /** N Features */
@@ -389,16 +382,10 @@ export interface components {
             model_loaded: boolean;
             /** Model */
             model: string;
-            /** Best Iteration */
-            best_iteration: number;
+            /** N Iter */
+            n_iter: number;
             /** N Features */
             n_features: number;
-        };
-        /** KCurvePoint */
-        KCurvePoint: {
-            /** K */
-            k: number;
-            macro_f1: components["schemas"]["MeanStd"];
         };
         /**
          * MeanStd
@@ -414,8 +401,8 @@ export interface components {
         MetaResponse: {
             /** Model */
             model: string;
-            /** Best Iteration */
-            best_iteration: number;
+            /** N Iter */
+            n_iter: number;
             /** Domain Source */
             domain_source: string;
             /** N Train Rows */
@@ -447,7 +434,7 @@ export interface components {
         };
         /**
          * PerClassMetrics
-         * @description LightGBM trên tập test, gộp qua các seed.
+         * @description Logistic regression trên tập test, gộp qua các seed.
          */
         PerClassMetrics: {
             /** Class Id */
@@ -496,7 +483,7 @@ export interface components {
         };
         /**
          * ProcessedFeatures
-         * @description 33 giá trị thực sự đưa vào LightGBM, sau 5 phép sửa nProbe, đúng thứ tự model.
+         * @description 33 giá trị thực sự đưa vào model, sau 5 phép sửa nProbe, đúng thứ tự model.
          */
         ProcessedFeatures: {
             /**
@@ -876,18 +863,13 @@ export interface components {
         ReportResponse: {
             meta: components["schemas"]["ReportMeta"];
             headline: components["schemas"]["Headline"];
-            /** Seeds */
-            seeds: components["schemas"]["SeedResult"][];
+            training: components["schemas"]["TrainingInfo"];
             comparison: components["schemas"]["Comparison"];
             /** Per Class */
             per_class: components["schemas"]["PerClassMetrics"][];
             confusion_matrix: components["schemas"]["ConfusionMatrix"];
-            /** K Curve */
-            k_curve: components["schemas"]["KCurvePoint"][];
             /** Shap Ranking */
             shap_ranking: components["schemas"]["ShapRankingItem"][];
-            /** Gain Importance */
-            gain_importance: components["schemas"]["GainItem"][];
         };
         /** SampleResponse */
         SampleResponse: {
@@ -901,19 +883,6 @@ export interface components {
             true_class: "Benign" | "Scanning" | "XSS" | "DDoS" | "Password" | "DoS" | "Injection" | "Backdoor" | "MITM" | "Ransomware";
             /** Flow Count */
             flow_count: number;
-        };
-        /** SeedResult */
-        SeedResult: {
-            /** Seed */
-            seed: number;
-            /** Best Iteration */
-            best_iteration: number;
-            /** Val Macro F1 */
-            val_macro_f1: number;
-            /** Test Macro F1 */
-            test_macro_f1: number;
-            /** Deployed */
-            deployed: boolean;
         };
         /** ShapContribution */
         ShapContribution: {
@@ -956,6 +925,35 @@ export interface components {
             feature: string;
             /** Mean Abs Shap */
             mean_abs_shap: number;
+            /**
+             * Top Class
+             * @enum {string}
+             */
+            top_class: "Benign" | "Scanning" | "XSS" | "DDoS" | "Password" | "DoS" | "Injection" | "Backdoor" | "MITM" | "Ransomware";
+            /** Top Coefficient */
+            top_coefficient: number;
+        };
+        /**
+         * TrainingInfo
+         * @description Cấu hình và điểm của đúng model đang phục vụ.
+         */
+        TrainingInfo: {
+            /** Input Transform */
+            input_transform: string;
+            /** Solver */
+            solver: string;
+            /** C */
+            C: number;
+            /** Max Iter */
+            max_iter: number;
+            /** N Iter */
+            n_iter: number;
+            /** Val Macro F1 */
+            val_macro_f1: number;
+            /** Test Macro F1 */
+            test_macro_f1: number;
+            /** Seeds Identical */
+            seeds_identical: boolean;
         };
         /**
          * TransformInfo

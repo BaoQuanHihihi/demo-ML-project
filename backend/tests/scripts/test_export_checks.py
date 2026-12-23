@@ -91,28 +91,27 @@ def test_confusion_matrix_must_match_cell_by_cell():
 def test_reported_macro_f1_must_follow_from_the_confusion_matrix():
     def runs(macro_f1):
         seed = {"confusion_matrix": [[1, 0], [0, 1]], "macro_f1": macro_f1}
-        return {"lgbm_full": {"metrics": {"per_seed": {"0": seed}}}}
+        return {"logreg_full": {"metrics": {"per_seed": {"0": seed}}}}
 
     assert metric_problems(runs(1.0)) == []
-    assert "lgbm_full seed 0" in metric_problems(runs(0.9))[0]
+    assert "logreg_full seed 0" in metric_problems(runs(0.9))[0]
 
 
 class TestFeatureSets:
-    def _report(self, top=FEATURE_NAMES[:8], gain=FEATURE_NAMES) -> dict:
+    def _report(self, top=FEATURE_NAMES[:8], ranked=FEATURE_NAMES) -> dict:
         return {
-            "shap_ranking": [{"feature": name} for name in FEATURE_NAMES],
-            "gain_importance": [{"feature": name} for name in gain],
+            "shap_ranking": [{"feature": name} for name in ranked],
             "comparison": {"top_features": list(top)},
         }
 
     def test_consistent_report_passes(self):
         assert feature_set_problems(self._report()) == []
 
-    def test_missing_feature_and_wrong_top_set_are_reported(self):
-        problems = feature_set_problems(self._report(top=FEATURE_NAMES[1:9], gain=FEATURE_NAMES[1:]))
+    def test_missing_feature_and_unknown_top_feature_are_reported(self):
+        problems = feature_set_problems(self._report(top=("IN_BYTES", "LA"), ranked=FEATURE_NAMES[1:]))
 
         assert len(problems) == 2
-        assert "gain_importance" in problems[0] and "top-8" in problems[1]
+        assert "shap_ranking" in problems[0] and "LA" in problems[1]
 
 
 class TestSampleFile:

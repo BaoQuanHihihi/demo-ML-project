@@ -4,36 +4,39 @@ import type { ReportResponse } from '@/features/report/types'
 const DIAGONAL_COUNT = 10
 
 /** Báo cáo rút gọn cùng cấu trúc với /api/report; số gần với report.json thật.
- * Cố ý khác thứ tự thường gặp: seed đang chạy không đứng đầu, SHAP không theo hạng, gain xếp khác SHAP. */
+ * Cố ý khác thứ tự thường gặp: SHAP không theo hạng. */
 export function makeReport(overrides: Partial<ReportResponse> = {}): ReportResponse {
   return {
     meta: {
-      model: 'lightgbm-33',
-      run: 'runs/lgbm/run-full',
-      deployed_seed: 1,
+      model: 'logreg-33',
+      run: 'runs/logreg/run-full',
+      deployed_seed: 0,
       class_names: [...CLASS_NAMES],
       n_csv_rows: 16940496,
       n_train_rows: 622857,
       n_val_rows: 207619,
       n_test_rows: 207620,
-      sources: {
-        shap_ranking: 'runs/shap/run-shap/shap_ranking.csv',
-        k_curve: 'runs/shap/run-shap/k_curve.csv',
-      },
+      sources: { logreg_full: 'runs/logreg/run-full' },
     },
     headline: {
       n_features: 33,
       n_seeds: 5,
-      macro_f1: { mean: 0.7682, std: 0.002009 },
-      macro_recall: { mean: 0.7619, std: 0.002468 },
-      train_seconds: { mean: 86.5, std: 8.7 },
-      infer_seconds: { mean: 3.9, std: 0.9 },
+      macro_f1: { mean: 0.50988, std: 0 },
+      macro_recall: { mean: 0.46539, std: 0 },
+      train_seconds: { mean: 16.4, std: 0.2 },
+      infer_seconds: { mean: 0.04, std: 0.01 },
       majority_macro_f1: 0.04208,
     },
-    seeds: [
-      { seed: 0, best_iteration: 139, val_macro_f1: 0.79023, test_macro_f1: 0.770657, deployed: false },
-      { seed: 1, best_iteration: 96, val_macro_f1: 0.78953, test_macro_f1: 0.769328, deployed: true },
-    ],
+    training: {
+      input_transform: 'log1p',
+      solver: 'lbfgs',
+      C: 10,
+      max_iter: 1000,
+      n_iter: 314,
+      val_macro_f1: 0.51284,
+      test_macro_f1: 0.50988,
+      seeds_identical: true,
+    },
     comparison: {
       top_features: [
         'L7_PROTO',
@@ -46,7 +49,6 @@ export function makeReport(overrides: Partial<ReportResponse> = {}): ReportRespo
         'OUT_BYTES',
       ],
       rows: [
-        { model: 'LightGBM', full: { mean: 0.7682, std: 0.002009 }, top: { mean: 0.74817, std: 0.002628 } },
         { model: 'Logistic regression', full: { mean: 0.50988, std: 0 }, top: { mean: 0.3037, std: 0 } },
       ],
     },
@@ -54,27 +56,18 @@ export function makeReport(overrides: Partial<ReportResponse> = {}): ReportRespo
       class_id: id,
       class_name: name,
       n_rows: name === 'Backdoor' ? 24 : 1000,
-      f1_full: { mean: name === 'Backdoor' ? 0.6511 : 0.95, std: 0.02 },
-      f1_top: { mean: name === 'Backdoor' ? 0.5491 : 0.94, std: 0.02 },
-      recall_full: { mean: name === 'Backdoor' ? 0.575 : 0.93, std: 0.01 },
-      recall_top: { mean: name === 'Backdoor' ? 0.4417 : 0.92, std: 0.01 },
+      f1_full: { mean: name === 'Backdoor' ? 0.1429 : 0.95, std: 0 },
+      f1_top: { mean: name === 'Backdoor' ? 0 : 0.94, std: 0 },
+      recall_full: { mean: name === 'Backdoor' ? 0.0833 : 0.93, std: 0 },
+      recall_top: { mean: name === 'Backdoor' ? 0 : 0.92, std: 0 },
     })),
     confusion_matrix: {
       labels: [...CLASS_NAMES],
       counts: CLASS_NAMES.map((_, i) => CLASS_NAMES.map((__, j) => (i === j ? DIAGONAL_COUNT : 0))),
     },
-    k_curve: [
-      { k: 3, macro_f1: { mean: 0.5288, std: 0.0006 } },
-      { k: 8, macro_f1: { mean: 0.7762, std: 0.0042 } },
-      { k: 33, macro_f1: { mean: 0.7853, std: 0.0018 } },
-    ],
     shap_ranking: [
-      { rank: 2, feature: 'IN_BYTES', mean_abs_shap: 0.2 },
-      { rank: 1, feature: 'L7_PROTO', mean_abs_shap: 0.50288 },
-    ],
-    gain_importance: [
-      { feature: 'IN_BYTES', gain_pct: 12.5 },
-      { feature: 'L7_PROTO', gain_pct: 4.1 },
+      { rank: 2, feature: 'IN_BYTES', mean_abs_shap: 1.0933, top_class: 'DDoS', top_coefficient: -1.989 },
+      { rank: 1, feature: 'OUT_PKTS', mean_abs_shap: 2.04236, top_class: 'MITM', top_coefficient: 3.875 },
     ],
     ...overrides,
   }

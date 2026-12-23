@@ -3,11 +3,10 @@ import { SectionCard } from '@/components/SectionCard'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CompareTable } from '@/features/report/CompareTable'
 import { ConfusionMatrix } from '@/features/report/ConfusionMatrix'
-import { KCurve } from '@/features/report/KCurve'
 import { MetricCards } from '@/features/report/MetricCards'
 import { PerClassTable } from '@/features/report/PerClassTable'
-import { SeedTable } from '@/features/report/SeedTable'
 import { ShapGlobal } from '@/features/report/ShapGlobal'
+import { TrainingInfo } from '@/features/report/TrainingInfo'
 import { formatNumber } from '@/features/predict/format'
 import { useReport } from '@/features/report/reportApi'
 import type { ReportResponse } from '@/features/report/types'
@@ -25,7 +24,7 @@ function ReportSkeleton() {
 function ConfusionSection({ report }: { readonly report: ReportResponse }) {
   const { labels, counts } = report.confusion_matrix
   return (
-    <SectionCard title={`Confusion matrix của model đang chạy (tập test, seed ${report.meta.deployed_seed})`}>
+    <SectionCard title={"Confusion matrix của model đang chạy (tập test)"}>
       <ConfusionMatrix labels={labels} counts={counts} unit="dòng" />
     </SectionCard>
   )
@@ -44,8 +43,7 @@ export function ReportPage() {
       <CompareTable report={report} />
       <PerClassTable report={report} />
       <ConfusionSection report={report} />
-      <SeedTable report={report} />
-      <KCurve report={report} />
+      <TrainingInfo report={report} />
       <ShapGlobal report={report} />
       <p className="text-sm text-muted-foreground">
         Nguồn: ML-project-20261, <code>{meta.run}</code>. NF-ToN-IoT-v2 có {formatNumber(meta.n_csv_rows)} dòng, bỏ trùng còn{' '}

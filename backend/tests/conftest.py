@@ -21,7 +21,7 @@ def _real_model_exists() -> bool:
 def pytest_collection_modifyitems(config, items):
     if _real_model_exists():
         return
-    skip_model = pytest.mark.skip(reason="thiếu model.txt — xem backend/models/README.md")
+    skip_model = pytest.mark.skip(reason="thiếu model.json — xem backend/models/README.md")
     for item in items:
         if "model" in item.keywords:
             item.add_marker(skip_model)
@@ -54,11 +54,11 @@ def repaired_frame(test_frame) -> pd.DataFrame:
 
 
 @pytest.fixture(scope="session")
-def real_booster():
+def real_model():
     """Nạp model thật một lần cho cả phiên test (chỉ dùng trong test `@pytest.mark.model`)."""
     return load_model(Settings().resolved_model_dir)
 
 
 @pytest.fixture(scope="session")
-def real_service(real_booster) -> ModelService:
-    return ModelService(real_booster)
+def real_service(real_model) -> ModelService:
+    return ModelService(real_model)

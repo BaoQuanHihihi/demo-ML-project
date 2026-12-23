@@ -7,7 +7,13 @@ export function formatScore(value: number): string {
   return value.toFixed(SCORE_DIGITS)
 }
 
-/** Trung bình ± độ lệch chuẩn qua các seed, ví dụ `0.7682 ± 0.0020`. */
-export function formatMeanStd({ mean, std }: MeanStd): string {
-  return `${formatScore(mean)} ± ${formatScore(std)}`
+/** Độ lệch chuẩn làm tròn ra 0: mọi seed cho cùng kết quả, không cần ghi "± 0.0000". */
+export function isConstant({ std }: MeanStd): boolean {
+  return Number(formatScore(std)) === 0
+}
+
+/** Trung bình ± độ lệch chuẩn qua các seed, ví dụ `0.7682 ± 0.0020`; không dao động thì chỉ ghi trung bình. */
+export function formatMeanStd(score: MeanStd): string {
+  const mean = formatScore(score.mean)
+  return isConstant(score) ? mean : `${mean} ± ${formatScore(score.std)}`
 }

@@ -197,7 +197,7 @@ def _assert_explanation_invariant(explanation):
 
 
 @pytest.mark.model
-def test_predict_returns_prediction_and_explanation(real_client, real_booster):
+def test_predict_returns_prediction_and_explanation(real_client, real_service):
     response = real_client.post("/api/predict", json=_body())
 
     assert response.status_code == 200, response.text
@@ -208,7 +208,7 @@ def test_predict_returns_prediction_and_explanation(real_client, real_booster):
     assert values == sorted(values, reverse=True)
     assert abs(sum(values) - 1.0) <= TOL
     repaired = {**SAMPLE_RAW, **{name: after for name, (_, after, _) in CHANGED_BY_REPAIR.items()}}
-    expected = real_booster.predict(pd.DataFrame([repaired]))[0]  # độc lập với API
+    expected = real_service.predict_proba(pd.DataFrame([repaired]))[0]  # không qua bước sửa của API
     for item in probabilities:
         assert CLASS_NAMES[item["class_id"]] == item["class_name"]
         assert abs(item["probability"] - expected[item["class_id"]]) <= TOL

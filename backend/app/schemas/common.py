@@ -14,7 +14,7 @@ class HealthResponse(BaseModel):
     status: str
     model_loaded: bool
     model: str
-    best_iteration: int
+    n_iter: int  # số vòng lbfgs của Logistic regression
     n_features: int
 
 
@@ -50,7 +50,7 @@ class ClassInfo(BaseModel):
 
 class MetaResponse(BaseModel):
     model: str
-    best_iteration: int
+    n_iter: int
     domain_source: str  # tập sinh ra miền giá trị (phần train của dataset.parquet)
     n_train_rows: int
     features: list[FeatureInfo]  # 33 đặc trưng theo thứ tự model
