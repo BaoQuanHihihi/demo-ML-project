@@ -128,7 +128,10 @@ thư mục đó ở cạnh repo này hoặc trong `../myGithub/`; ở chỗ khá
 ## 8. Hạn chế
 
 - Mục **Giám sát** là **mô phỏng**: phát lại các dòng của tập test (đã bỏ trùng, không có thời gian thực), không bắt
-  gói tin từ mạng. Tỷ lệ đúng ở đó chỉ tính trên các luồng đã phát, và ở chế độ "Cân bằng lớp" không so được với chỉ
-  số ở trang Kết quả.
+  gói tin từ mạng. Tỷ lệ đúng ở đó chỉ tính trên các luồng đã phát và **không so được với chỉ số ở trang Kết quả**, ở cả
+  hai chế độ: "Cân bằng lớp" rút đều 10 lớp, còn "Lưu lượng thực" rút dòng theo `flow_count`. Tính trên toàn bộ tập
+  test, accuracy là 87,5% khi mỗi dòng đếm một lần, nhưng chỉ khoảng 80,0% khi nhân trọng số `flow_count`.
+- Tập test được chia ngẫu nhiên theo từng luồng, nên luồng của cùng một đợt tấn công có thể nằm ở cả train và test. Điểm
+  có thể lạc quan so với khi chạy trên một mạng khác.
 - Số liệu trang Giám sát mất khi rời trang. Muốn chạy lại đúng một chuỗi luồng thì nhập ô **Seed** trước khi bắt đầu.
 - Ứng dụng chỉ chạy cục bộ (localhost), không có xác thực người dùng.
