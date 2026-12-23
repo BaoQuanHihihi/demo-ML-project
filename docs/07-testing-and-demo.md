@@ -55,9 +55,7 @@ test báo hỏng.
 ## 3. Chạy demo
 
 ```bash
-# một lần (model lấy từ ML-project-20261, xem mục 2 của README)
-RUN=../ML-project-20261/runs/lgbm/20261222-1054_lgbm_e9da166/seed_0
-mkdir -p backend/models/lightgbm-33 && cp $RUN/model.txt $RUN/training_summary.json backend/models/lightgbm-33/
+# một lần (trước đó tải model từ Google Drive, xem mục 2 của README ở gốc repo)
 cd backend && uv sync && cd ../frontend && pnpm install && cd ..
 
 # mỗi lần demo

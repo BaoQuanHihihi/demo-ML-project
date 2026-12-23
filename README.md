@@ -1,7 +1,6 @@
 # demo-ML-project — Web demo phân loại tấn công mạng IoT
 
-Web demo cho đồ án **phân loại 10 lớp lưu lượng NetFlow** (Benign, Scanning, XSS, DDoS, Password, DoS,
-Injection, Backdoor, MITM, Ransomware) trên bộ dữ liệu **NF-ToN-IoT-v2**. Mô hình là **LightGBM dùng đủ 33 đặc
+Web demo cho đồ án **phân loại 10 lớp lưu lượng NetFlow** trên bộ dữ liệu **NF-ToN-IoT-v2**. Mô hình là **LightGBM dùng đủ 33 đặc
 trưng**, huấn luyện ở repo [**ML-project-20261**](https://github.com/BaoQuanHihihi/ML-project-20261).
 
 Tính năng (ứng với 4 mục trên thanh bên):
@@ -34,15 +33,18 @@ Tính năng (ứng với 4 mục trên thanh bên):
 
 ## 2. Chuẩn bị model
 
-Model **không có trên GitHub** (cả hai repo đều gitignore). Lấy từ máy đã chạy ML-project-20261, thư mục
-`runs/lgbm/20261222-1054_lgbm_e9da166/seed_0/`:
+Model **không có trên GitHub**. Tải từ [thư mục Google Drive](https://drive.google.com/drive/folders/1c43tT1wDRc09fJZBOnR5h750y_vuO0HW):
 
 ```bash
-# chạy từ gốc repo này, sửa đường dẫn tới ML-project-20261 nếu cần
-RUN=../ML-project-20261/runs/lgbm/20261222-1054_lgbm_e9da166/seed_0
-mkdir -p backend/models/lightgbm-33
-cp $RUN/model.txt $RUN/training_summary.json backend/models/lightgbm-33/
+# chạy từ gốc repo demo-ML-project
+DEST=backend/models/lightgbm-33
+URL="https://drive.usercontent.google.com/download?export=download&confirm=t&id="
+mkdir -p $DEST
+curl -fL -o $DEST/model.txt "${URL}1ZXlnu-7rxfCdmXjBCqMxp95K8Lck7dQD"
+curl -fL -o $DEST/training_summary.json "${URL}1VFtj926A3D92Xp50W5ZREi4uD6qcPAvt"
 ```
+
+Hoặc mở link, tải hai file trong `lightgbm-33/` rồi đặt vào `backend/models/lightgbm-33/`.
 
 Kết quả:
 
@@ -106,8 +108,8 @@ lại toàn bộ bước sinh dữ liệu trên CSV gốc 2,7 GB, mất khoảng
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Backend báo không tìm thấy `model.txt` / `make dev` dừng ở `check-model` | Chưa copy model vào `backend/models/lightgbm-33/` |
-| Backend báo sai số vòng boosting hoặc sai đặc trưng | Copy nhầm seed khác hoặc bản top-8; lấy lại `seed_0` của đúng run ở mục 2 |
+| Backend báo không tìm thấy `model.txt` / `make dev` dừng ở `check-model` | Chưa tải model vào `backend/models/lightgbm-33/` (mục 2) |
+| Backend báo sai số vòng boosting hoặc sai đặc trưng | File model không đúng bản (seed khác, top-8 hoặc tải lỗi); tải lại theo mục 2 |
 | Trang web báo lỗi kết nối API | Backend chưa chạy ở cổng 8000 |
 | `pnpm dev` báo lỗi phiên bản Node | Nâng Node lên 22.12+ |
 

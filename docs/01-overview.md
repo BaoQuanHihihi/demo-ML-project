@@ -50,7 +50,8 @@ Chi tiết: [04-features.md](04-features.md).
 ## 5. Ràng buộc
 
 - **Chạy cục bộ, không cần Internet** trong lúc demo (font, icon, thư viện biểu đồ đều đóng gói sẵn).
-- **Không commit model**; người dùng tự copy `seed_0` của `runs/lgbm/20261222-1054_lgbm_e9da166` trong ML-project-20261.
+- **Không commit model**; người dùng tự tải `seed_0` của `runs/lgbm/20261222-1054_lgbm_e9da166` từ
+  [Google Drive](https://drive.google.com/drive/folders/1c43tT1wDRc09fJZBOnR5h750y_vuO0HW) (cách làm: `backend/models/README.md`).
 - **Dữ liệu vào phải được sửa đúng như lúc huấn luyện**: backend có bản port của `src/repair.py`, có test chạy thẳng
   bản gốc để đối chiếu ([03](03-model-and-data.md) mục 4.2).
 - **Chỉ dùng dữ liệu tập test** để lấy mẫu/đánh giá trên web (tập train làm số liệu đẹp giả tạo).
